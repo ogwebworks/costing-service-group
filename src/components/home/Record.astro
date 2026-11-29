@@ -246,10 +246,10 @@ const data = JSON.stringify(rows.map((r) => ({ e: r.estimate, b: r.bid, s: r.sho
       names.forEach((el, i) => {
         const parts = el.querySelectorAll('p > span');
         if (i === step) {
-          gsap.fromTo(parts, { yPercent: 110 * dir }, { yPercent: 0, duration: 0.9 * dur, ease: 'expo.out', stagger: 0.06, overwrite: true });
+          gsap.fromTo(parts, { yPercent: 110 * dir }, { yPercent: 0, duration: 0.9 * dur, delay: 0.14 * dur, ease: 'expo.out', stagger: 0.06, overwrite: true });
           el.classList.add('is-on');
         } else if (i === prev) {
-          gsap.to(parts, { yPercent: -110 * dir, duration: 0.6 * dur, ease: 'expo.in', overwrite: true });
+          gsap.to(parts, { yPercent: -110 * dir, duration: 0.38 * dur, ease: 'power3.in', overwrite: true });
           el.classList.remove('is-on');
         } else {
           gsap.set(parts, { yPercent: 110 });
