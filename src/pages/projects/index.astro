@@ -1,0 +1,139 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { projects, groupCounts } from '../../data/projects';
+import { img } from '../../lib/media';
+
+const cards = projects.map((p) => ({ ...p, photo: img(p.image, { maxWidth: 800 }) }));
+const total = cards.length;
+---
+<Base
+  title="Projects | Costing Services Group"
+  description="Twenty-seven projects Costing Services Group has estimated, from schools and fire stations to corporate headquarters and university research buildings."
+>
+  <PageHead
+    title="Projects"
+    lede={`${total} of the 8,000+ estimates we have prepared since 1979, from a 1,923 SF retail renovation to a $200M corporate master plan.`}
+    measure={`${total} projects`}
+  />
+
+  <section class="pidx" aria-labelledby="page-title">
+    <div class="pidx__bar">
+      <p id="filter-label" class="pidx__label">Show</p>
+      <div class="filters" role="group" aria-labelledby="filter-label" data-filters>
+        <button type="button" class="filter" aria-pressed="true" data-filter="all">All <span class="filter__n">{total}</span></button>
+        {groupCounts.map((g) => (
+          <button type="button" class="filter" aria-pressed="false" data-filter={g.name}>{g.name} <span class="filter__n">{g.count}</span></button>
+        ))}
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-status></p>
+    </div>
+
+    <ul class="pgrid" role="list" data-grid>
+      {cards.map((p) => (
+        <li class="pcard" data-group={p.group} data-fade>
+          <a class="pcard__link" href={p.href} data-cursor="View">
+            <div class="pcard__photo photo">
+              <img src={p.photo.src} srcset={p.photo.srcset} sizes="(min-width: 1100px) 30vw, (min-width: 700px) 45vw, 100vw" width={p.photo.width} height={p.photo.height} alt={p.imageAlt} loading="lazy" decoding="async" />
+            </div>
+            <h2 class="pcard__name">{p.name}</h2>
+            <p class="pcard__meta">{p.location}<span class="pcard__group">{p.group}</span></p>
+            {p.flagged
+              ? <p class="pcard__figs pcard__figs--tbc">Figures being confirmed</p>
+              : <p class="pcard__figs"><span>{p.sizeLabel}</span><span class="pcard__value">{p.valueLabel}</span></p>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<script>
+  import { gsap, ScrollTrigger, reduce } from '../../scripts/motion';
+  import { Flip } from 'gsap/Flip';
+  gsap.registerPlugin(Flip);
+
+  const grid = document.querySelector<HTMLElement>('[data-grid]');
+  const bar = document.querySelector<HTMLElement>('[data-filters]');
+  const status = document.querySelector<HTMLElement>('[data-status]');
+  if (grid && bar && status) {
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('.pcard'));
+    const buttons = Array.from(bar.querySelectorAll<HTMLButtonElement>('.filter'));
+    const apply = (filter: string, animate = true) => {
+      const state = Flip.getState(cards);
+      let shown = 0;
+      cards.forEach((c) => {
+        c.style.transition = 'none'; // the scroll fade-in must not smooth Flip's transforms
+        const on = filter === 'all' || c.dataset.group === filter;
+        c.classList.toggle('is-out', !on);
+        c.classList.add('is-in');
+        if (on) shown++;
+      });
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+      status.textContent = filter === 'all' ? `Showing all ${shown} projects` : `Showing ${shown} ${filter} project${shown === 1 ? '' : 's'}`;
+      if (!animate || reduce) { ScrollTrigger.refresh(); return; }
+      Flip.from(state, {
+        duration: 0.9, ease: 'expo.inOut', absolute: true, scale: true, nested: true,
+        onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'expo.out', delay: 0.25 }),
+        onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.9, duration: 0.4, ease: 'power2.in' }),
+        onComplete: () => ScrollTrigger.refresh(),
+      });
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      apply(b.dataset.filter!);
+      history.replaceState(null, '', b.dataset.filter === 'all' ? location.pathname : `#${encodeURIComponent(b.dataset.filter!)}`);
+    }));
+    const fromHash = decodeURIComponent(location.hash.slice(1));
+    if (fromHash && buttons.some((b) => b.dataset.filter === fromHash)) apply(fromHash, false);
+  }
+</script>
+
+<style>
+  .pidx { padding-bottom: var(--section); }
+  .pidx__bar {
+    position: sticky; top: 0; z-index: 20; background: rgb(233 237 234 / .92); backdrop-filter: blur(10px);
+    width: 100%; padding: 14px var(--edge); display: flex; align-items: center; gap: 20px; border-block: var(--rule-soft);
+  }
+  .pidx__bar { transition: top .5s var(--ease-out); }
+  :global(.site-header:not(.is-hidden)) ~ main .pidx__bar { top: 80px; }
+  .pidx__label { color: var(--ink-2); font-size: .9375rem; flex: none; }
+  .filters { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-block: 2px; }
+  .filter {
+    flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
+    border: 1px solid var(--linework); border-radius: 2px; background: transparent; cursor: pointer; font-size: .9375rem;
+    transition: background .3s, color .3s, border-color .3s;
+  }
+  .filter:hover { border-color: var(--graphite); }
+  .filter[aria-pressed="true"] { background: var(--graphite); color: var(--sheet); border-color: var(--graphite); }
+  .filter__n { font-size: .8125rem; color: var(--ink-2); font-variant-numeric: tabular-nums; font-stretch: 80%; }
+  .filter[aria-pressed="true"] .filter__n { color: var(--on-dark-2); }
+
+  .pgrid {
+    width: min(100% - 2 * var(--gutter), var(--max)); margin: clamp(40px, 5vw, 72px) auto 0;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(48px, 5vw, 80px) clamp(20px, 2.4vw, 40px); align-items: start;
+  }
+  .pcard.is-out { display: none; }
+  /* the middle column sits lower: a staggered, drawing-set rhythm */
+  .pcard:nth-child(3n + 2 of :not(.is-out)) { margin-top: clamp(48px, 7vw, 120px); }
+  .pcard__link { display: block; text-decoration: none; }
+  .pcard__photo { aspect-ratio: 4 / 5; }
+  .pcard__photo img { transition: transform 1.1s var(--ease-out), filter .6s; }
+  .pcard__link:hover .pcard__photo img { transform: scale(1.06); }
+  .pcard__name { margin-top: 16px; font-size: 1.375rem; font-weight: 650; font-stretch: 108%; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+  .pcard__meta { margin-top: 6px; color: var(--ink-2); font-size: .9375rem; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .pcard__group { color: var(--csg-slate); }
+  .pcard__figs { margin-top: 12px; padding-top: 10px; border-top: var(--rule-soft); display: flex; justify-content: space-between; gap: 16px; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+  .pcard__value { font-weight: 650; }
+  .pcard__figs--tbc { color: var(--ink-2); }
+
+  @media (max-width: 1099px) {
+    .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pcard:nth-child(3n + 2 of :not(.is-out)) { margin-top: 0; }
+    .pcard:nth-child(2n of :not(.is-out)) { margin-top: clamp(40px, 8vw, 96px); }
+  }
+  @media (max-width: 640px) {
+    .pgrid { grid-template-columns: 1fr; }
+    .pcard:nth-child(2n of :not(.is-out)) { margin-top: 0; }
+    .pidx__label { display: none; }
+  }
+</style>

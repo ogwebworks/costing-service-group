@@ -1,0 +1,147 @@
+---
+import Base from '../../layouts/Base.astro';
+import DimensionLine from '../../components/DimensionLine.astro';
+import TitleBlock from '../../components/TitleBlock.astro';
+import { projects, neighbours, type Project } from '../../data/projects';
+import { img } from '../../lib/media';
+
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+interface Props { p: Project }
+const { p } = Astro.props;
+const photo = img(p.image, { maxWidth: 1200 });
+const { prev, next } = neighbours(p.slug);
+const nextPhoto = img(next.image, { maxWidth: 1200 });
+const tbc = 'To be confirmed';
+const facts: [string, string][] = [
+  ['Location', p.location],
+  ['Client', p.client],
+  ['Category', p.category],
+  ['Market', p.group],
+  ['Type', p.type],
+  ['Size', p.flagged ? tbc : p.sizeLabel],
+  ['Estimated construction value', p.flagged ? tbc : p.valueLabel],
+];
+const index = projects.findIndex((x) => x.slug === p.slug) + 1;
+---
+<Base
+  title={`${p.name} | Projects | Costing Services Group`}
+  description={`${p.name}, ${p.location}. Construction cost estimating by Costing Services Group for ${p.client}.`}
+  ogImage={photo.src}
+>
+  <article class="pd" aria-labelledby="pd-title">
+    <header class="pd__head">
+      <a class="pd__back" href="/projects/"><span class="pd__arrow" aria-hidden="true"></span>All projects</a>
+      <h1 id="pd-title" class="pd__title display" data-reveal="stretch" data-reveal-on="intro">{p.name}</h1>
+      <p class="pd__sub"><span>{p.location}</span><span>{p.group}</span><span class="data">{index} of {projects.length}</span></p>
+    </header>
+
+    <div class="pd__body">
+      <figure class="pd__figure">
+        <div class="pd__frame">
+          <div class="pd__photo photo" data-zoom="1.18" data-pd-photo>
+            <img src={photo.src} srcset={photo.srcset} sizes="(min-width: 960px) 52vw, 100vw" width={photo.width} height={photo.height} alt={p.imageAlt} fetchpriority="high" decoding="async" />
+          </div>
+          {!p.flagged && (
+            <>
+              <div class="pd__dim pd__dim--h" data-draw><DimensionLine label={p.sizeLabel} knock="var(--vellum)" /></div>
+              <div class="pd__dim pd__dim--v" data-draw><DimensionLine label={`${p.valueLabel} estimated`} orientation="v" knock="var(--vellum)" /></div>
+            </>
+          )}
+        </div>
+        {p.photoCredit && <figcaption class="pd__credit">Photo: {p.photoCredit}</figcaption>}
+      </figure>
+
+      <div class="pd__facts">
+        <div data-fade><TitleBlock rows={facts} cols={2} label="Project facts" class="pd__tb" /></div>
+        {p.flagged && (
+          <p class="pd__note" data-fade>
+            CSG’s current website gives this project the same figures as another one, so we’ve left them out until CSG confirms them.
+          </p>
+        )}
+        <div class="pd__ask" data-fade>
+          <p>Planning something similar? Send the drawings and we’ll tell you what it will cost.</p>
+          <a class="btn btn--solid" href="/contact/" data-magnetic><span>Send us your drawings</span></a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <nav class="pnext on-dark" aria-label="More projects" data-header-theme="dark">
+    <a class="pnext__link" href={next.href} data-cursor="Next">
+      <span class="pnext__label">Next project</span>
+      <span class="pnext__name display">{next.name}</span>
+      <span class="pnext__meta">{next.location}</span>
+      <span class="pnext__photo photo" data-zoom="1.3">
+        <img src={nextPhoto.src} srcset={nextPhoto.srcset} sizes="(min-width: 960px) 34vw, 100vw" width={nextPhoto.width} height={nextPhoto.height} alt="" loading="lazy" decoding="async" />
+      </span>
+    </a>
+    <div class="pnext__more">
+      <a class="dimlink" href={prev.href}>Previous: {prev.name}</a>
+      <a class="dimlink" href="/projects/">All projects</a>
+    </div>
+  </nav>
+</Base>
+
+<script>
+  import { gsap, reduce, introDone } from '../../scripts/motion';
+  // The photo wipes up into place as the page opens.
+  const ph = document.querySelector<HTMLElement>('[data-pd-photo]');
+  if (ph && !reduce) {
+    gsap.set(ph, { clipPath: 'inset(100% 0% 0% 0%)' });
+    introDone().then(() => gsap.to(ph, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', delay: 0.15 }));
+  }
+</script>
+
+<style>
+  .pd { padding-top: clamp(120px, 16vh, 176px); padding-bottom: var(--section); }
+  .pd__head, .pd__body { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
+  .pd__back { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; font-weight: 600; font-size: .9375rem; }
+  .pd__arrow { width: 22px; height: 1px; background: currentColor; position: relative; transition: width .4s var(--ease-out); }
+  .pd__arrow::before { content: ""; position: absolute; left: 1px; top: 50%; width: 8px; height: 8px; border-left: 1px solid; border-bottom: 1px solid; transform: translateY(-50%) rotate(45deg); }
+  .pd__back:hover .pd__arrow { width: 36px; }
+  .pd__title { margin-top: clamp(20px, 3vw, 40px); font-size: clamp(2.4rem, 1rem + 4.4vw, 6rem); max-width: 19ch; }
+  .pd__sub { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 24px; color: var(--ink-2); }
+  .pd__sub span + span { position: relative; }
+  .pd__sub span + span::before { content: ""; position: absolute; left: -18px; top: 50%; width: 9px; height: 1px; background: var(--linework); transform: rotate(-45deg); }
+
+  .pd__body { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(40px, 5vw, 96px); margin-top: clamp(40px, 5vw, 72px); align-items: start; }
+  .pd__frame { position: relative; padding: 0 44px 52px 0; }
+  .pd__photo { aspect-ratio: 1; }
+  .pd__dim--h { position: absolute; left: 0; right: 44px; bottom: 8px; }
+  .pd__dim--v { position: absolute; top: 0; bottom: 52px; right: 0; width: 28px; }
+  .pd__credit { margin-top: 8px; font-size: .875rem; color: var(--ink-2); }
+  .pd__facts { position: sticky; top: 112px; display: grid; gap: 28px; }
+  .pd__facts :global(.pd__tb .tb__cell:last-child) { grid-column: 1 / -1; }
+  .pd__facts :global(.pd__tb .tb__cell:last-child dd) { font-size: 1.75rem; font-weight: 650; font-stretch: 92%; }
+  .pd__note { font-size: .9375rem; color: var(--ink-2); border-left: 2px solid var(--redline); padding-left: 14px; }
+  .pd__ask { display: grid; gap: 16px; justify-items: start; padding-top: 8px; }
+  .pd__ask p { color: var(--ink-2); max-width: 34ch; }
+
+  .pnext { background: var(--ink); padding: var(--section) var(--edge); }
+  .pnext__link {
+    display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto 1fr; gap: 16px clamp(32px, 5vw, 96px);
+    text-decoration: none; color: var(--sheet); max-width: var(--max); margin-inline: auto;
+  }
+  .pnext__label { grid-column: 1; color: var(--on-dark-2); }
+  .pnext__name { grid-column: 1; font-size: var(--step-6); max-width: 13ch; transition: --wdth .9s var(--ease-out); }
+  .pnext__link:hover .pnext__name, .pnext__link:focus-visible .pnext__name { --wdth: 100; }
+  .pnext__meta { grid-column: 1; color: var(--on-dark-2); align-self: start; }
+  .pnext__photo { grid-column: 2; grid-row: 1 / 4; aspect-ratio: 4 / 3; }
+  .pnext__photo img { transition: transform 1.2s var(--ease-out); }
+  .pnext__link:hover .pnext__photo img { transform: scale(1.06); }
+  .pnext__more { display: flex; flex-wrap: wrap; gap: 16px 40px; justify-content: space-between; max-width: var(--max); margin: clamp(40px, 5vw, 64px) auto 0; padding-top: 24px; border-top: var(--rule-dark); color: var(--sheet); }
+
+  @media (max-width: 959px) {
+    .pd__body { grid-template-columns: 1fr; }
+    .pd__facts { position: static; }
+    .pnext__link { grid-template-columns: 1fr; }
+    .pnext__photo { grid-column: 1; grid-row: auto; }
+  }
+  @media (max-width: 520px) {
+    .pd__frame { padding: 0 0 52px; }
+    .pd__dim--v { display: none; }
+    .pd__dim--h { right: 0; }
+  }
+</style>

@@ -1,0 +1,35 @@
+---
+/**
+ * Opening of an inner page: a large stretch-reveal title, a lede, and a dimension string
+ * that states a real measure for the page (e.g. "27 projects").
+ */
+import DimensionLine from './DimensionLine.astro';
+interface Props { title: string; lede?: string; measure?: string; id?: string }
+const { title, lede, measure, id = 'page-title' } = Astro.props;
+---
+<header class="ph">
+  <div class="ph__inner">
+    <h1 id={id} class="ph__title display" data-reveal="stretch" data-reveal-on="intro">{title}</h1>
+    <div class="ph__side">
+      {lede && <p class="ph__lede" data-fade>{lede}</p>}
+      <slot />
+    </div>
+    {measure && <div class="ph__dim" data-draw><DimensionLine label={measure} knock="var(--vellum)" /></div>}
+  </div>
+</header>
+
+<style>
+  .ph { padding-top: clamp(128px, 18vh, 200px); padding-bottom: clamp(48px, 7vw, 96px); }
+  .ph__inner {
+    width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto;
+    display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 28px 64px; align-items: end;
+  }
+  .ph__title { font-size: var(--step-7); max-width: 12ch; }
+  .ph__side { display: grid; gap: 24px; justify-items: start; padding-bottom: .6em; }
+  .ph__lede { color: var(--ink-2); font-size: var(--step-1); line-height: 1.4; max-width: 30ch; }
+  .ph__dim { grid-column: 1 / -1; margin-top: clamp(8px, 2vw, 24px); }
+  @media (max-width: 860px) {
+    .ph__inner { grid-template-columns: 1fr; }
+    .ph__side { padding-bottom: 0; }
+  }
+</style>

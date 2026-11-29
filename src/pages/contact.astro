@@ -1,0 +1,198 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { firm } from '../data/site';
+import { img } from '../lib/media';
+const photo = img('decatur-fire-station-1.jpg', { maxWidth: 1200 });
+const needs = ['An estimate', 'Cost control & budget monitoring', 'Value engineering', 'Cost-to-complete or a change order review', 'Expert witness', 'Something else'];
+const stages = ['Concept', 'Schematic design', 'Design development', 'Construction documents', 'Under construction', 'Not sure yet'];
+---
+<Base
+  title="Contact | Costing Services Group"
+  description="Send drawings or ask a question. Call Costing Services Group at 404.815.9555, Monday to Thursday 8 am to 6 pm and Friday 8 am to noon."
+>
+  <PageHead title="Contact" lede="Send drawings, ask a question or just call. No appointment needed." />
+
+  <section class="contact" aria-label="Contact details and form">
+    <div class="contact__grid">
+      <form class="cform" novalidate data-cform>
+        <h2 class="cform__title heading">Tell us about the project</h2>
+        <p class="cform__intro">
+          This form opens an email to {firm.email} with your details filled in. Attach your drawings there before you send it.
+        </p>
+        <div class="cform__row">
+          <div class="field">
+            <label for="f-name">Your name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name" />
+            <p class="field__error" id="e-name" hidden>Enter your name.</p>
+          </div>
+          <div class="field">
+            <label for="f-org">Company <span class="field__opt">(optional)</span></label>
+            <input id="f-org" name="organization" type="text" autocomplete="organization" />
+          </div>
+        </div>
+        <div class="cform__row">
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="e-email" />
+            <p class="field__error" id="e-email" hidden>Enter an email address like name@company.com.</p>
+          </div>
+          <div class="field">
+            <label for="f-phone">Phone <span class="field__opt">(optional)</span></label>
+            <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" />
+          </div>
+        </div>
+        <div class="cform__row">
+          <div class="field">
+            <label for="f-need">What do you need?</label>
+            <select id="f-need" name="need">{needs.map((n) => <option>{n}</option>)}</select>
+          </div>
+          <div class="field">
+            <label for="f-stage">Where is the design?</label>
+            <select id="f-stage" name="stage">{stages.map((n) => <option>{n}</option>)}</select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-msg">About the project</label>
+          <textarea id="f-msg" name="message" rows="6" required aria-describedby="e-msg h-msg"></textarea>
+          <p class="field__hint" id="h-msg">Type of building, size, location and when you need the number.</p>
+          <p class="field__error" id="e-msg" hidden>Tell us a little about the project.</p>
+        </div>
+        <div class="cform__foot">
+          <button class="btn btn--solid" type="submit" data-magnetic><span>Open in your email app</span></button>
+          <p class="cform__status" role="status" data-cform-status></p>
+        </div>
+      </form>
+
+      <aside class="cdetails" aria-label="Office details">
+        <p class="open" data-open-status hidden><span class="open__dot" aria-hidden="true"></span><span data-open-text></span></p>
+        <a class="cdetails__phone display" href={firm.phoneHref} data-magnetic>{firm.phone}</a>
+        <a class="cdetails__email dimlink" href={`mailto:${firm.email}`}>{firm.email}</a>
+        <dl class="cdetails__list">
+          <div><dt>Office</dt><dd>{firm.address[0]}<br />{firm.address[1]}<br /><a class="dimlink" href={firm.mapHref}>Open in Maps</a></dd></div>
+          <div><dt>Hours</dt><dd>{firm.hours.map(([d, h]) => <span class="hours"><span>{d}</span><span>{h}</span></span>)}</dd></div>
+        </dl>
+        <div class="cdetails__photo photo" data-zoom="1.25">
+          <img src={photo.src} srcset={photo.srcset} sizes="(min-width: 960px) 36vw, 100vw" width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async" />
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const EMAIL = 'info@costingservicesgroup.com';
+
+  // ---- "Open now" in Atlanta time (Mon–Thu 8–18, Fri 8–12)
+  const statusEl = document.querySelector<HTMLElement>('[data-open-status]');
+  const text = document.querySelector<HTMLElement>('[data-open-text]');
+  if (statusEl && text) {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date());
+    const get = (t: string) => parts.find((p) => p.type === t)?.value || '';
+    const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
+    const mins = (Number(get('hour')) % 24) * 60 + Number(get('minute'));
+    const close = day >= 1 && day <= 4 ? 18 * 60 : day === 5 ? 12 * 60 : 0;
+    const open = close > 0 && mins >= 8 * 60 && mins < close;
+    if (open) text.textContent = `Open now. Closes at ${close === 720 ? 'noon' : '6:00 pm'} Atlanta time.`;
+    else {
+      const beforeOpen = day >= 1 && day <= 5 && mins < 8 * 60;
+      const next = beforeOpen ? 'today' : day >= 1 && day <= 4 ? 'tomorrow' : 'Monday';
+      text.textContent = `Closed now. Opens ${next} at 8:00 am Atlanta time.`;
+    }
+    statusEl.classList.toggle('is-open', open);
+    statusEl.hidden = false;
+  }
+
+  // ---- Form → prefilled email
+  const form = document.querySelector<HTMLFormElement>('[data-cform]');
+  const out = document.querySelector<HTMLElement>('[data-cform-status]');
+  if (form && out) {
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+    const checks: [string, (v: string) => boolean][] = [
+      ['name', (v) => v.trim().length > 0],
+      ['email', (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())],
+      ['message', (v) => v.trim().length > 0],
+    ];
+    const validate = (name: string) => {
+      const [, ok] = checks.find(([n]) => n === name)!;
+      const input = field(name);
+      const valid = ok(input.value);
+      input.setAttribute('aria-invalid', String(!valid));
+      document.getElementById(`e-${name === 'message' ? 'msg' : name}`)!.hidden = valid;
+      return valid;
+    };
+    checks.forEach(([n]) => field(n).addEventListener('blur', () => { if (field(n).value) validate(n); }));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const results = checks.map(([n]) => validate(n));
+      if (results.includes(false)) {
+        const first = checks[results.indexOf(false)][0];
+        field(first).focus();
+        out.textContent = 'Check the highlighted fields.';
+        return;
+      }
+      const v = (n: string) => field(n).value.trim();
+      const subject = `${v('need')}: ${v('organization') || v('name')}`;
+      const body = [
+        `Name: ${v('name')}`,
+        v('organization') ? `Company: ${v('organization')}` : null,
+        `Email: ${v('email')}`,
+        v('phone') ? `Phone: ${v('phone')}` : null,
+        `Need: ${v('need')}`,
+        `Design stage: ${v('stage')}`,
+        '',
+        v('message'),
+        '',
+        '(Drawings attached.)',
+      ].filter((l) => l !== null).join('\n');
+      location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      out.textContent = `Your email app should open with the message ready. If it didn’t, write to ${EMAIL}.`;
+    });
+  }
+</script>
+
+<style>
+  .contact { padding-bottom: var(--section); }
+  .contact__grid {
+    width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto;
+    display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(40px, 6vw, 112px); align-items: start;
+  }
+  .cform { display: grid; gap: 22px; background: var(--sheet); padding: clamp(24px, 3.5vw, 48px); border-top: 2px solid var(--graphite); }
+  .cform__title { font-size: var(--step-3); }
+  .cform__intro { color: var(--ink-2); margin-top: -6px; }
+  .cform__row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .field { display: grid; gap: 8px; align-content: start; }
+  .field label { font-weight: 600; font-size: .9375rem; }
+  .field__opt { font-weight: 400; color: var(--ink-2); }
+  .field input, .field select, .field textarea {
+    width: 100%; min-height: 50px; padding: 12px 14px; border: 1px solid var(--linework); border-radius: 2px; background: #fff;
+    font-size: 1rem; transition: border-color .25s, box-shadow .25s;
+  }
+  .field textarea { resize: vertical; min-height: 150px; line-height: 1.5; }
+  .field :is(input, select, textarea):focus-visible { outline: none; border-color: var(--csg-slate); box-shadow: 0 0 0 3px rgb(62 92 138 / .25); }
+  .field [aria-invalid="true"] { border-color: var(--redline); }
+  .field__hint { font-size: .875rem; color: var(--ink-2); }
+  .field__error { font-size: .875rem; color: var(--redline); font-weight: 600; }
+  .cform__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 4px; }
+  .cform__status { color: var(--ink-2); font-size: .9375rem; max-width: 40ch; }
+
+  .cdetails { position: sticky; top: 112px; display: grid; gap: 20px; justify-items: start; }
+  .open { display: inline-flex; align-items: center; gap: 10px; font-size: .9375rem; color: var(--ink-2); }
+  .open__dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--linework); }
+  .open.is-open .open__dot { background: var(--csg-slate); border-color: var(--csg-slate); box-shadow: 0 0 0 4px rgb(62 92 138 / .18); }
+  .cdetails__phone { font-size: clamp(2.4rem, 1rem + 3.6vw, 4.6rem); text-decoration: none; letter-spacing: -0.02em; --wdth: 100; }
+  .cdetails__email { font-size: 1.125rem; }
+  .cdetails__list { display: grid; gap: 0; width: 100%; border-top: var(--rule); margin-top: 8px; }
+  .cdetails__list > div { display: grid; grid-template-columns: 6rem 1fr; gap: 16px; padding-block: 16px; border-bottom: var(--rule-soft); }
+  .cdetails__list dt { color: var(--ink-2); font-size: .9375rem; }
+  .hours { display: grid; grid-template-columns: 5rem auto; gap: 12px; white-space: nowrap; }
+  .cdetails__photo { width: 100%; aspect-ratio: 3 / 2; margin-top: 12px; }
+
+  @media (max-width: 959px) {
+    .contact__grid { grid-template-columns: 1fr; }
+    .cdetails { position: static; order: -1; }
+  }
+  @media (max-width: 560px) {
+    .cform__row { grid-template-columns: 1fr; }
+  }
+</style>

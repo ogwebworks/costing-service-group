@@ -1,0 +1,145 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Record from '../components/home/Record.astro';
+import Cta from '../components/home/Cta.astro';
+import { img } from '../lib/media';
+
+const services = [
+  {
+    id: 'estimating', name: 'Estimating',
+    text: 'An accurate estimate is how a team communicates about cost, and a roadmap from the first budget to the final construction documents. We estimate at every stage, from a concept estimate to a full construction-document estimate with value engineering.',
+    list: ['Feasibility studies', 'Design estimating', 'Construction estimating', 'Life-cycle costing', 'Budgeting'],
+  },
+  { id: 'cost-control', name: 'Cost control & budget monitoring', text: 'We track the estimate against the budget as the design develops, so a drift in cost shows up while it is still cheap to fix.' },
+  { id: 'scheduling', name: 'Scheduling', text: 'Project schedules prepared alongside the estimate, so cost and time are planned together.' },
+  { id: 'cost-planning', name: 'Cost planning & budgeting', text: 'Budgets set before design starts, based on current market conditions and comparable projects we have priced.' },
+  { id: 'cost-to-complete', name: 'Cost-to-complete & change order evaluation', text: 'An independent view of what it will take to finish a project that is already under way, and whether a change order is priced fairly.' },
+  { id: 'value-engineering', name: 'Value analysis & value engineering', text: 'Trade-off studies and savings ideas that keep the design intent, priced side by side so the team can choose.' },
+  { id: 'reconciliation', name: 'Cost reconciliation', text: 'We compare our estimate with another party’s, line by line, and work through the differences until both sides agree on the number.' },
+  { id: 'expert-witness', name: 'Expert witness', text: 'Impartial cost analysis and testimony for construction disputes, from a firm that only estimates and has no stake in the outcome.' },
+  { id: 'loan-management', name: 'Construction loan management', text: 'For lenders: we check that the work in place matches what each draw request asks to be paid for.' },
+  { id: 'inspection', name: 'Building inspection & evaluation', text: 'Condition assessments of existing buildings, with the cost to repair, renovate or replace what we find.' },
+];
+const photo = img('brochure-porsche-detail.jpg', { maxWidth: 1200 });
+const report = [
+  ['Two senior estimators', 'review every estimate before it reaches you.'],
+  ['Expanded component format', 'breaks the cost down so your whole team can read it, manage to it and track it as the design changes.'],
+  ['Any format you need', 'if your project or agency requires its own reporting format, we report in it.'],
+  ['An impartial third party', 'we don’t build, design or sell anything, so the number is the number.'],
+];
+---
+<Base
+  title="Services | Costing Services Group"
+  description="Construction cost estimating, cost control, value engineering, cost-to-complete, expert witness and more, from concept to construction documents."
+>
+  <PageHead
+    title="Services"
+    lede="Cost answers at every stage of a project, from the first budget to the last change order."
+    measure={`${services.length} services`}
+  />
+
+  <section class="svc" aria-label="Our services">
+    <nav class="svc__toc" aria-label="Services on this page">
+      <ul role="list">
+        {services.map((s, i) => <li><a href={`#${s.id}`} data-toc={s.id} aria-current={i === 0 ? 'true' : undefined}>{s.name}</a></li>)}
+      </ul>
+    </nav>
+    <div class="svc__list">
+      {services.map((s) => (
+        <article class="svc__item" id={s.id} data-svc={s.id} aria-labelledby={`${s.id}-h`}>
+          <h2 id={`${s.id}-h`} class="svc__name heading" data-reveal="lines">{s.name}</h2>
+          <p class="svc__text" data-fade>{s.text}</p>
+          {s.list && (
+            <ul class="svc__tags" role="list" data-fade>{s.list.map((t) => <li>{t}</li>)}</ul>
+          )}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <Record variant="cards" />
+
+  <section class="report on-dark" data-header-theme="dark" aria-labelledby="report-title">
+    <div class="report__grid">
+      <div class="report__photo photo" data-zoom="1.25" data-speed="0.06">
+        <img src={photo.src} srcset={photo.srcset} sizes="(min-width: 960px) 40vw, 100vw" width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async" />
+      </div>
+      <div class="report__text">
+        <h2 id="report-title" class="report__title display" data-reveal="stretch">How you get the number.</h2>
+        <dl class="report__list">
+          {report.map(([k, v], i) => (
+            <div class="report__row" data-fade data-fade-delay={i * 80}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <Cta />
+</Base>
+
+<script>
+  import { ScrollTrigger, ready } from '../scripts/motion';
+  // Highlight the service in view in the sticky contents list.
+  ready.then(() => {
+    const links = new Map(Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc]')).map((a) => [a.dataset.toc!, a]));
+    document.querySelectorAll<HTMLElement>('[data-svc]').forEach((item) => {
+      ScrollTrigger.create({
+        trigger: item, start: 'top 45%', end: 'bottom 45%',
+        onToggle: (self) => {
+          if (!self.isActive) return;
+          links.forEach((a, id) => a.toggleAttribute('aria-current', id === item.dataset.svc));
+          links.get(item.dataset.svc!)?.setAttribute('aria-current', 'true');
+        },
+      });
+    });
+  });
+</script>
+
+<style>
+  .svc {
+    width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; padding-bottom: var(--section);
+    display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 5vw, 96px); align-items: start;
+  }
+  .svc__toc { position: sticky; top: 112px; }
+  .svc__toc ul { display: grid; border-top: var(--rule); }
+  .svc__toc a {
+    display: block; padding: 11px 0 11px 22px; border-bottom: var(--rule-soft); text-decoration: none; color: var(--ink-2);
+    font-size: .9375rem; position: relative; transition: color .3s, padding .4s var(--ease-out);
+  }
+  .svc__toc a::before { content: ""; position: absolute; left: 0; top: 50%; width: 10px; height: 1px; background: currentColor; transform: rotate(-45deg); }
+  .svc__toc a[aria-current="true"] { color: var(--graphite); font-weight: 600; padding-left: 30px; }
+  .svc__toc a[aria-current="true"]::before { background: var(--redline); width: 16px; }
+  .svc__item { padding-block: clamp(32px, 4vw, 56px); border-top: var(--rule); }
+  .svc__item:first-child { padding-top: 0; border-top: 0; }
+  .svc__name { font-size: var(--step-4); max-width: 18ch; }
+  .svc__text { margin-top: 18px; font-size: var(--step-1); line-height: 1.45; color: var(--ink-2); max-width: 40ch; }
+  .svc__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .svc__tags li { border: 1px solid var(--linework); padding: 6px 12px; font-size: .875rem; border-radius: 2px; }
+
+  .report { background: var(--ink); padding-block: var(--section); }
+  .report__grid {
+    width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto;
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 112px); align-items: center;
+  }
+  .report__photo { aspect-ratio: 1; }
+  .report__title { font-size: var(--step-6); max-width: 10ch; }
+  .report__list { margin-top: clamp(32px, 4vw, 56px); border-top: var(--rule-dark); }
+  .report__row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px 32px; padding-block: 20px; border-bottom: var(--rule-dark); }
+  .report__row dt { font-weight: 650; font-size: 1.1875rem; color: var(--sheet); }
+  .report__row dd { color: var(--on-dark-2); }
+
+  @media (max-width: 959px) {
+    .svc { grid-template-columns: 1fr; }
+    .svc__toc { display: none; }
+    .report__grid { grid-template-columns: 1fr; }
+    .report__photo { aspect-ratio: 3 / 2; }
+  }
+  @media (max-width: 560px) {
+    .report__row { grid-template-columns: 1fr; }
+  }
+</style>
