@@ -308,12 +308,13 @@ const data = JSON.stringify(rows.map((r) => ({ e: r.estimate, b: r.bid, s: r.sho
 
 <style>
   .record { position: relative; background: var(--vellum); }
+  /* Sized by the viewport's height as well as its width, so the whole stage fits a short laptop screen. */
   .record__stage {
-    min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; gap: clamp(20px, 3.5vh, 44px);
-    padding: clamp(84px, 12vh, 124px) var(--edge) clamp(24px, 4.5vh, 52px);
+    min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; gap: clamp(12px, 2.6vh, 44px);
+    padding: clamp(56px, 9.5vh, 124px) var(--edge) clamp(20px, 4vh, 52px);
   }
   .record__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 64px; align-items: end; }
-  .record__title { font-size: var(--step-4); max-width: 17ch; }
+  .record__title { font-size: min(var(--step-4), 6.6vh); max-width: 17ch; }
   .record__aside { display: grid; gap: 22px; justify-items: start; }
   .record__intro { color: var(--ink-2); max-width: 40ch; }
   .record__index { display: flex; align-items: center; gap: 16px; font-size: .9375rem; color: var(--ink-2); }
@@ -332,17 +333,17 @@ const data = JSON.stringify(rows.map((r) => ({ e: r.estimate, b: r.bid, s: r.sho
   .rn p { overflow: hidden; padding-bottom: .08em; }
   .rn p > span { display: inline-block; }
   .record:not(.is-ready) .rn:not(:first-child) { visibility: hidden; }
-  .rn__name { font-size: var(--step-4); max-width: 14ch; }
+  .rn__name { font-size: min(var(--step-4), 5.8vh); max-width: 14ch; }
   .rn__meta { margin-top: 14px; color: var(--ink-2); }
 
   .record__figs { display: grid; gap: clamp(4px, 1vh, 12px); transition: opacity .5s, transform .7s var(--ease-out); container-type: inline-size; }
   .record__figs.is-hidden { opacity: 0; transform: translateY(-16px); pointer-events: none; }
   .rf { display: grid; grid-template-columns: 9.5rem 1fr; align-items: baseline; gap: 16px; border-bottom: var(--rule-soft); padding-bottom: clamp(4px, 1vh, 10px); }
   .rf dt { color: var(--ink-2); font-size: .9375rem; }
-  .rf dd { font-size: clamp(1.8rem, 13cqi - 1.4rem, 5.4rem); font-weight: 640; line-height: 1.05; letter-spacing: -0.02em; font-stretch: 88%; justify-self: end; }
+  .rf dd { font-size: min(clamp(1.8rem, 13cqi - 1.4rem, 5.4rem), 8.4vh); font-weight: 640; line-height: 1.05; letter-spacing: -0.02em; font-stretch: 88%; justify-self: end; }
   @container (max-width: 560px) {
     .rf { grid-template-columns: 1fr; gap: 2px; }
-    .rf dd { justify-self: start; font-size: min(13.5cqi, 5.4rem); }
+    .rf dd { justify-self: start; font-size: min(13.5cqi, 5.4rem, 7.4vh); }
   }
   .rf--diff { border-bottom: 0; }
   .rf--diff dd { display: flex; align-items: baseline; gap: 14px; }
@@ -362,12 +363,12 @@ const data = JSON.stringify(rows.map((r) => ({ e: r.estimate, b: r.bid, s: r.sho
   .record__summary.is-on { opacity: 1; transform: none; }
   .record__figs { grid-column: 2; grid-row: 1; }
   .rs__label { color: var(--ink-2); margin-left: auto; margin-bottom: .6em; }
-  .rs__value { padding-right: .5em; font-size: clamp(4rem, 2rem + 8vw, 10rem); font-weight: 700; font-stretch: 90%; line-height: 1; letter-spacing: -0.03em; color: var(--redline); margin-top: 8px; }
+  .rs__value { padding-right: .5em; font-size: min(clamp(4rem, 2rem + 8vw, 10rem), 19vh); font-weight: 700; font-stretch: 90%; line-height: 1; letter-spacing: -0.03em; color: var(--redline); margin-top: 8px; }
   :global(#record.is-summary .rs__ring .redline__mark path) { stroke-dashoffset: 0; transition-delay: .35s; }
 
   /* plot */
   .record__plot { position: relative; }
-  .rp__area { position: relative; height: clamp(92px, 14vh, 140px); }
+  .rp__area { position: relative; height: clamp(72px, 12vh, 140px); }
   .rp__grid { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .rp__band { fill: var(--csg-slate); opacity: .12; }
   .rp__axis, .rp__tick { stroke: var(--linework); stroke-width: 1; vector-effect: non-scaling-stroke; }
