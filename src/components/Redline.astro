@@ -1,0 +1,61 @@
+---
+/**
+ * A red-pencil mark around (or under) inline content.
+ * mode: "drawn" draws itself once on load; "static" is always visible;
+ *       "hover" draws when an ancestor with [data-redline-host] is hovered/focused.
+ */
+interface Props {
+  variant?: 0 | 1 | 2;
+  shape?: 'ellipse' | 'underline';
+  mode?: 'drawn' | 'static' | 'hover';
+  delay?: number; // ms, for mode="drawn"
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+const { variant = 0, shape = 'ellipse', mode = 'static', delay = 0, tone = 'light', class: cls = '' } = Astro.props;
+
+const ellipses = [
+  'M34 55 C 6 44, 18 12, 96 8 C 164 4, 198 22, 193 43 C 188 65, 130 75, 84 72 C 40 69, 9 58, 14 40 C 18 27, 42 17, 70 13',
+  'M162 13 C 198 23, 199 55, 150 68 C 103 79, 28 74, 11 52 C -3 33, 32 9, 99 7 C 141 6, 171 12, 184 23',
+  'M44 14 C 110 0, 196 12, 194 40 C 192 68, 118 78, 62 71 C 18 65, 2 49, 9 33 C 15 20, 48 10, 96 9',
+];
+const underlines = [
+  'M3 64 C 52 58, 128 63, 197 55',
+  'M2 60 C 70 66, 136 56, 198 61',
+  'M5 62 C 60 57, 140 66, 196 58',
+];
+const d = shape === 'ellipse' ? ellipses[variant] : underlines[variant];
+---
+<span class:list={['redline', `redline--${shape}`, `redline--${mode}`, `redline--${tone}`, cls]} style={`--delay:${delay}ms`}>
+  <span class="redline__content"><slot /></span>
+  <svg class="redline__mark" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d={d} pathLength="1" vector-effect="non-scaling-stroke" />
+  </svg>
+</span>
+
+<style>
+  .redline { position: relative; display: inline-block; white-space: nowrap; }
+  .redline__content { position: relative; z-index: 1; }
+  .redline__mark {
+    position: absolute; pointer-events: none; overflow: visible; z-index: 0; max-width: none;
+    fill: none; stroke: var(--redline); stroke-width: 2.25px; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .redline--dark .redline__mark { stroke: var(--redline-on-dark); }
+  .redline--ellipse .redline__mark { left: -.5em; top: -.38em; width: calc(100% + 1em); height: calc(100% + .76em); }
+  .redline--underline .redline__mark { left: -.1em; bottom: -.42em; width: calc(100% + .2em); height: .8em; }
+
+  .redline__mark path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+
+  .redline--drawn .redline__mark path { animation: redline-draw .75s var(--ease-draw) var(--delay) both; }
+  .redline--hover .redline__mark path { stroke-dashoffset: 1; transition: stroke-dashoffset .55s var(--ease-draw); }
+  :global([data-redline-host]:hover) .redline--hover .redline__mark path,
+  :global([data-redline-host]:focus-within) .redline--hover .redline__mark path,
+  :global([data-redline-host][aria-current="true"]) .redline--hover .redline__mark path { stroke-dashoffset: 0; }
+
+  @keyframes redline-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .redline--drawn .redline__mark path { animation: none; }
+    .redline--hover .redline__mark path { transition: none; }
+  }
+</style>

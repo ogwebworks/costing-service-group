@@ -1,0 +1,68 @@
+---
+import { firm } from '../data/site';
+import { yearsSince } from '../lib/format';
+import { media } from '../lib/media';
+
+const years = yearsSince(firm.founded);
+---
+<section class="firm section" aria-labelledby="firm-title">
+  <div class="wrap firm__grid">
+    <div class="firm__copy">
+      <h2 id="firm-title" class="display firm__title">One discipline for {years}&nbsp;years.</h2>
+      <p class="firm__text">
+        CSG has done nothing but construction cost estimating since {firm.founded}. Owners, architects, engineers, program managers and contractors bring us in at every phase: a first budget, a value-engineering pass, or a full construction-document estimate.
+      </p>
+    </div>
+
+    <dl class="firm__block" aria-label="Costing Services Group at a glance">
+      <div class="cell cell--logo">
+        <dt class="visually-hidden">Firm</dt>
+        <dd>
+          <img src={media('csg-logo-retina.png')} alt="Costing Services Group, Inc." width="864" height="288" loading="lazy" />
+        </dd>
+      </div>
+      <div class="cell"><dt class="data">Founded</dt><dd class="fig">{firm.founded}</dd></div>
+      <div class="cell"><dt class="data">Projects estimated</dt><dd class="fig">{firm.projects}</dd></div>
+      <div class="cell"><dt class="data">Clients</dt><dd class="fig">{firm.clients}</dd></div>
+      <div class="cell"><dt class="data">Award-winning design teams</dt><dd class="fig">{firm.awardTeams}</dd></div>
+      <div class="cell cell--wide">
+        <dt class="data">Ownership</dt>
+        <dd>100% woman-owned, certified nationally by WBENC and as a WBE, DBE, LSBE or HUB by {firm.agencies} state and local agencies</dd>
+      </div>
+      <div class="cell cell--wide">
+        <dt class="data">Credentials</dt>
+        <dd>Every senior estimator certified by the American Society of Professional Estimators. A LEED Green Associate on staff.</dd>
+      </div>
+      <div class="cell cell--wide cell--reach">
+        <dt class="data">Where we’ve worked</dt>
+        <dd>United States, the Caribbean, Europe, Africa and Asia</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .firm__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: end; }
+  .firm__copy { display: grid; gap: 24px; align-self: start; }
+  .firm__title { font-size: var(--step-5); max-width: 11ch; }
+  .firm__text { color: var(--ink-2); font-size: 1.125rem; max-width: 42ch; }
+
+  .firm__block {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px; background: var(--graphite); border: 1.5px solid var(--graphite);
+  }
+  .cell { background: var(--sheet); padding: 16px 18px 18px; min-width: 0; }
+  .cell dt { font-size: .8125rem; color: var(--ink-2); margin-bottom: 8px; }
+  .cell dd { margin: 0; font-size: 1.0625rem; line-height: 1.4; }
+  .fig { font-size: clamp(2rem, 1.3rem + 2.2vw, 3rem) !important; font-weight: 700; font-stretch: 75%; line-height: 1 !important; letter-spacing: -0.01em; font-variant-numeric: tabular-nums lining-nums; }
+  .cell--logo { grid-column: 1 / -1; display: flex; align-items: center; padding: 16px 18px; min-height: 96px; }
+  .cell--logo img { width: 190px; height: auto; }
+  .cell--wide { grid-column: span 2; }
+  .cell--reach { grid-column: 1 / -1; }
+
+  @media (max-width: 960px) {
+    .firm__grid { grid-template-columns: 1fr; }
+    .firm__block { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cell--wide { grid-column: 1 / -1; }
+  }
+</style>

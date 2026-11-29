@@ -1,0 +1,40 @@
+---
+import { firm } from '../data/site';
+---
+<section class="cta on-dark" aria-labelledby="cta-title">
+  <div class="wrap cta__grid">
+    <div class="cta__copy">
+      <h2 id="cta-title" class="display cta__title">Send us your drawings.</h2>
+      <p class="cta__text">
+        Tell us where the project stands and what you need priced. A senior estimator will get back to you to talk it through.
+      </p>
+      <div class="cta__actions">
+        <a class="btn btn--solid" href="/contact/">Start an estimate request</a>
+        <a class="btn btn--line" href={`mailto:${firm.email}`}>Email {firm.email}</a>
+      </div>
+    </div>
+    <dl class="cta__block">
+      <div><dt class="data">Call a senior estimator</dt><dd><a href={firm.phoneHref}>{firm.phone}</a></dd></div>
+      <div><dt class="data">Office</dt><dd>{firm.address[0]}<br />{firm.address[1]}</dd></div>
+      <div><dt class="data">Hours</dt><dd>{firm.hours.map(([d, h]) => <span class="cta__hours"><span>{d}</span><span>{h}</span></span>)}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .cta { background: var(--graphite); color: var(--sheet); padding-block: var(--section); }
+  .cta__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(40px, 6vw, 96px); align-items: end; }
+  .cta__copy { display: grid; gap: 28px; }
+  .cta__title { font-size: var(--step-6); max-width: 11ch; }
+  .cta__text { color: var(--linework-soft); font-size: 1.1875rem; max-width: 40ch; }
+  .cta__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .cta__block { display: grid; border: 1px solid rgba(157, 179, 214, .35); }
+  .cta__block > div { padding: 18px 20px; border-bottom: 1px solid rgba(157, 179, 214, .35); }
+  .cta__block > div:last-child { border-bottom: 0; }
+  .cta__block dt { font-size: .8125rem; color: var(--linework-soft); margin-bottom: 6px; }
+  .cta__block dd { margin: 0; font-size: 1.125rem; }
+  .cta__block dd a { font-size: 1.75rem; font-weight: 700; font-stretch: 75%; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .cta__block dd a:hover { text-decoration: underline; }
+  .cta__hours { display: grid; grid-template-columns: 6.5em auto; }
+  @media (max-width: 960px) { .cta__grid { grid-template-columns: 1fr; } }
+</style>

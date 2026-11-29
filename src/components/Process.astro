@@ -1,0 +1,62 @@
+---
+import { process } from '../data/site';
+---
+<section class="process section" aria-labelledby="process-title">
+  <div class="wrap">
+    <div class="process__head">
+      <h2 id="process-title" class="display process__title">How an estimate gets made</h2>
+      <p class="process__lede">
+        We look past the drawings to the construction process, material options and location, because that’s where hidden costs live.
+      </p>
+    </div>
+
+    <ol class="process__string">
+      {process.map((step, i) => (
+        <li class="seg">
+          <div class="seg__dim" aria-hidden="true"><span class="seg__line"></span><span class="seg__num data">{i + 1}</span></div>
+          <h3 class="heading seg__verb">{step.verb}</h3>
+          <p class="seg__text">{step.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .process { border-top: var(--rule); }
+  .process__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: end; margin-bottom: clamp(48px, 7vw, 96px); }
+  .process__title { font-size: var(--step-5); max-width: 12ch; }
+  .process__lede { color: var(--ink-2); font-size: 1.125rem; max-width: 40ch; }
+
+  /* one continuous dimension string, split into four segments */
+  .process__string { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .seg { padding-right: clamp(16px, 3vw, 40px); }
+  .seg__dim { position: relative; height: 36px; margin-bottom: 28px; color: var(--csg-slate); }
+  .seg__line { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: currentColor; }
+  .seg__dim::before, .process__string .seg:last-child .seg__dim::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: currentColor;
+  }
+  .seg__dim::before { left: 0; }
+  .process__string .seg:last-child .seg__dim::after { right: 0; }
+  .seg__line::before, .process__string .seg:last-child .seg__line::after {
+    content: ""; position: absolute; top: 50%; width: 11px; height: 1.5px; background: currentColor;
+    transform: translate(-50%, -50%) rotate(-45deg);
+  }
+  .seg__line::before { left: 0; }
+  .process__string .seg:last-child .seg__line::after { left: 100%; }
+  .seg { padding-right: 0; }
+  .seg > :not(.seg__dim) { padding-right: clamp(16px, 3vw, 40px); }
+  .seg__num {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    background: var(--vellum); padding: 0 .6em; font-size: .9375rem; font-weight: 600;
+  }
+  .seg__verb { font-size: var(--step-2); margin-bottom: 12px; }
+  .seg__text { color: var(--ink-2); font-size: 1.0625rem; max-width: 30ch; }
+
+  @media (max-width: 960px) {
+    .process__head { grid-template-columns: 1fr; gap: 20px; }
+    .process__string { grid-template-columns: 1fr 1fr; row-gap: 48px; }
+    .seg:nth-child(2) .seg__dim::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 1px; background: currentColor; }
+  }
+  @media (max-width: 560px) { .process__string { grid-template-columns: 1fr; } }
+</style>

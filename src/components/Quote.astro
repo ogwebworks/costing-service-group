@@ -1,0 +1,27 @@
+---
+import Redline from './Redline.astro';
+import { quote } from '../data/site';
+const [before, after] = quote.text.split(quote.mark);
+---
+<section class="quote section" aria-label="What clients say">
+  <figure class="wrap quote__fig">
+    <blockquote class="quote__text heading">
+      <p>“{before}<Redline shape="underline" mode="static" variant={1}>{quote.mark}</Redline>{after}”</p>
+    </blockquote>
+    <figcaption class="quote__who">
+      <span class="quote__name">{quote.name}</span>
+      <span class="quote__role data">{quote.role}, {quote.org}</span>
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  .quote { border-top: var(--rule); }
+  .quote__fig { margin-inline: auto; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 10fr); gap: 32px; }
+  .quote__text { grid-column: 2; margin: 0; font-size: var(--step-4); }
+  .quote__text p { max-width: 24ch; }
+  .quote__who { grid-column: 2; display: grid; gap: 4px; padding-top: 24px; border-top: var(--rule); max-width: 560px; }
+  .quote__name { font-weight: 600; }
+  .quote__role { color: var(--ink-2); font-size: .9375rem; }
+  @media (max-width: 960px) { .quote__fig { grid-template-columns: 1fr; } .quote__text, .quote__who { grid-column: 1; } }
+</style>

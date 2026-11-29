@@ -1,0 +1,77 @@
+---
+/**
+ * An architectural dimension string: extension lines, a dimension line with 45° ticks,
+ * and a knocked-out label that states a real measure (SF, $, acres, %).
+ * orientation="h" spans its container's width; "v" spans its height.
+ */
+interface Props {
+  label: string;
+  orientation?: 'h' | 'v';
+  tone?: 'slate' | 'light' | 'ink';
+  knock?: string;     // label background, to "cut" the line
+  draw?: boolean;     // animate once on load
+  delay?: number;     // ms
+  class?: string;
+}
+const { label, orientation = 'h', tone = 'slate', knock = 'var(--vellum)', draw = false, delay = 0, class: cls = '' } = Astro.props;
+---
+<div
+  class:list={['dim', `dim--${orientation}`, `dim--${tone}`, { 'dim--draw': draw }, cls]}
+  style={`--knock:${knock};--delay:${delay}ms`}
+  role="img"
+  aria-label={label}
+>
+  <span class="dim__ext dim__ext--a" aria-hidden="true"></span>
+  <span class="dim__line" aria-hidden="true"><i></i><i></i></span>
+  <span class="dim__ext dim__ext--b" aria-hidden="true"></span>
+  <span class="dim__label data" aria-hidden="true">{label}</span>
+</div>
+
+<style>
+  .dim { position: relative; color: var(--csg-slate); --tick: 11px; }
+  .dim--light { color: rgba(247, 248, 246, .92); }
+  .dim--ink { color: var(--graphite); }
+
+  .dim--h { width: 100%; height: 28px; }
+  .dim--v { height: 100%; width: 28px; }
+
+  .dim__line { position: absolute; background: currentColor; }
+  .dim--h .dim__line { left: 0; right: 0; top: 50%; height: 1px; transform-origin: left center; }
+  .dim--v .dim__line { top: 0; bottom: 0; left: 50%; width: 1px; transform-origin: center top; }
+
+  /* 45° architectural ticks */
+  .dim__line i { position: absolute; width: var(--tick); height: 1.5px; background: currentColor; transform: translate(-50%, -50%) rotate(-45deg); }
+  .dim--h .dim__line i:first-child { left: 0; top: 50%; }
+  .dim--h .dim__line i:last-child { left: 100%; top: 50%; }
+  .dim--v .dim__line i:first-child { top: 0; left: 50%; }
+  .dim--v .dim__line i:last-child { top: 100%; left: 50%; }
+
+  /* extension lines */
+  .dim__ext { position: absolute; background: currentColor; opacity: .75; }
+  .dim--h .dim__ext { top: 0; bottom: 0; width: 1px; }
+  .dim--h .dim__ext--a { left: 0; }
+  .dim--h .dim__ext--b { right: 0; }
+  .dim--v .dim__ext { left: 0; right: 0; height: 1px; }
+  .dim--v .dim__ext--a { top: 0; }
+  .dim--v .dim__ext--b { bottom: 0; }
+
+  .dim__label {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    padding: 0 .65em; background: var(--knock); white-space: nowrap;
+    font-size: .9375rem; line-height: 1.6; color: currentColor;
+  }
+  .dim--light .dim__label { color: var(--sheet); }
+  .dim--v .dim__label { writing-mode: vertical-rl; transform: translate(-50%, -50%) rotate(180deg); padding: .65em 0; }
+
+  /* one-time draw */
+  .dim--draw.dim--h .dim__line { animation: dim-x .9s var(--ease-draw) var(--delay) both; }
+  .dim--draw.dim--v .dim__line { animation: dim-y .9s var(--ease-draw) var(--delay) both; }
+  .dim--draw .dim__ext, .dim--draw .dim__label { animation: dim-fade .45s ease calc(var(--delay) + .55s) both; }
+  @keyframes dim-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes dim-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes dim-fade { from { opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dim--draw .dim__line, .dim--draw .dim__ext, .dim--draw .dim__label { animation: none; }
+  }
+</style>

@@ -1,0 +1,74 @@
+---
+import { firm } from '../data/site';
+import { media } from '../lib/media';
+const links = [
+  ['Services', '/services/'],
+  ['Projects', '/projects/'],
+  ['About', '/about/'],
+  ['Contact', '/contact/'],
+];
+const path = Astro.url.pathname;
+---
+<header class="site-header">
+  <div class="site-header__bar">
+    <a class="brand" href="/" aria-label="Costing Services Group, home">
+      <img src={media('csg-logo-sticky-retina.png')} alt="" width="432" height="216" />
+    </a>
+    <nav class="nav" aria-label="Main">
+      <ul role="list">
+        {links.map(([label, href]) => (
+          <li><a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="site-header__actions">
+      <a class="phone data" href={firm.phoneHref}>{firm.phone}</a>
+      <a class="btn btn--solid site-header__cta" href="/contact/">Send drawings</a>
+    </div>
+    <details class="menu">
+      <summary aria-label="Menu"><span></span><span></span></summary>
+      <div class="menu__panel">
+        <ul role="list">
+          {links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}
+        </ul>
+        <a class="phone data" href={firm.phoneHref}>{firm.phone}</a>
+      </div>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 50; background: rgba(233, 237, 234, .92); backdrop-filter: blur(10px); border-bottom: var(--rule); }
+  .site-header__bar {
+    display: flex; align-items: center; gap: 40px; height: 76px;
+    padding-inline: max(var(--gutter), (100vw - var(--max)) / 2);
+  }
+  .brand img { height: 46px; width: auto; }
+  .nav ul { display: flex; gap: 32px; }
+  .nav a { text-decoration: none; font-weight: 500; font-size: 1rem; padding: 6px 0; border-bottom: 1px solid transparent; }
+  .nav a:hover, .nav a[aria-current='page'] { border-bottom-color: currentColor; }
+  .site-header__actions { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+  .phone { text-decoration: none; font-weight: 600; font-size: 1.0625rem; }
+  .phone:hover { text-decoration: underline; }
+  .site-header__cta { --h: 44px; }
+
+  .menu { display: none; margin-left: auto; }
+  .menu summary { list-style: none; width: 44px; height: 44px; display: grid; place-content: center; gap: 6px; cursor: pointer; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu summary span { display: block; width: 22px; height: 1.5px; background: var(--graphite); transition: transform .2s; }
+  .menu[open] summary span:first-child { transform: translateY(3.75px) rotate(45deg); }
+  .menu[open] summary span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+  .menu__panel {
+    position: absolute; left: 0; right: 0; top: 76px; background: var(--vellum); border-bottom: var(--rule);
+    padding: 16px var(--gutter) 28px; display: grid; gap: 20px;
+  }
+  .menu:not([open]) .menu__panel { display: none; }
+  .menu__panel a { text-decoration: none; font-size: 1.5rem; font-stretch: 125%; font-weight: 650; display: block; padding: 6px 0; }
+  .menu__panel .phone { font-size: 1.25rem; font-stretch: 75%; }
+
+  @media (max-width: 960px) {
+    .nav, .site-header__actions { display: none; }
+    .menu { display: block; }
+    .brand img { height: 40px; }
+  }
+</style>

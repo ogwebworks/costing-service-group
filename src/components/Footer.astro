@@ -1,0 +1,61 @@
+---
+import { firm, services } from '../data/site';
+import { media } from '../lib/media';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__block">
+      <div class="fc fc--brand">
+        <img src={media('csg-logo-small.png')} alt="Costing Services Group, Inc." width="227" height="78" loading="lazy" />
+        <p>Construction cost estimating since {firm.founded}.</p>
+      </div>
+      <div class="fc">
+        <h2 class="data">Office</h2>
+        <p>{firm.address[0]}<br />{firm.address[1]}</p>
+        <a href={firm.mapHref}>Open in Maps</a>
+      </div>
+      <div class="fc">
+        <h2 class="data">Talk to an estimator</h2>
+        <p><a href={firm.phoneHref}>{firm.phone}</a><br /><a href={`mailto:${firm.email}`}>{firm.email}</a></p>
+        <p class="fc__hours">{firm.hours.map(([d, h]) => <span>{d} {h}</span>)}</p>
+      </div>
+      <div class="fc fc--services">
+        <h2 class="data">Services</h2>
+        <ul role="list">{services.slice(0, 6).map((s) => <li><a href="/services/">{s}</a></li>)}</ul>
+      </div>
+      <div class="fc fc--badges">
+        <h2 class="data">Certified &amp; affiliated</h2>
+        <ul role="list" class="badges">
+          <li><img src={media('wbenc.png')} alt="WBENC certified women’s business enterprise" loading="lazy" /></li>
+          <li><img src={media('aspe.png')} alt="American Society of Professional Estimators" loading="lazy" /></li>
+          <li><img src={media('leed-green.png')} alt="LEED Green Associate" loading="lazy" /></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer__fine data">
+      © {year} {firm.legalName}. Concept redesign prepared for review. Not the official CSG website.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer { padding-block: 56px 32px; background: var(--vellum); border-top: var(--rule); }
+  .footer__block {
+    display: grid; grid-template-columns: 1.3fr 1fr 1.2fr 1.3fr 1fr;
+    gap: 1px; background: var(--graphite); border: 1.5px solid var(--graphite);
+  }
+  .fc { background: var(--sheet); padding: 20px 20px 24px; display: grid; gap: 10px; align-content: start; font-size: 1rem; }
+  .fc h2 { font-size: .8125rem; font-weight: 500; color: var(--ink-2); margin: 0; }
+  .fc a { text-decoration: none; }
+  .fc a:hover { text-decoration: underline; }
+  .fc--brand img { width: 180px; height: auto; }
+  .fc--brand p { color: var(--ink-2); }
+  .fc__hours { display: grid; color: var(--ink-2); font-size: .9375rem; }
+  .fc--services ul { display: grid; gap: 4px; font-size: .9375rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .badges img { height: 48px; width: auto; }
+  .footer__fine { margin-top: 20px; color: var(--ink-2); font-size: .875rem; max-width: none; }
+  @media (max-width: 1100px) { .footer__block { grid-template-columns: 1fr 1fr; } .fc--brand { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .footer__block { grid-template-columns: 1fr; } }
+</style>

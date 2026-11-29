@@ -1,0 +1,39 @@
+:root {
+  /* Color — see docs/BUILD_PROMPT.md §2 */
+  --vellum: #E9EDEA;
+  --sheet: #F7F8F6;
+  --graphite: #1D262B;
+  --graphite-2: #26313A;       /* raised surface on dark bands */
+  --csg-slate: #3E5C8A;
+  --csg-slate-light: #9DB3D6;  /* slate for use on graphite */
+  --redline: #C23B2E;
+  --redline-on-dark: #F07A68;  /* same pencil, legible on graphite */
+  --linework: #8F9A9D;
+  --linework-soft: #C9D0CF;
+  --ink-2: #4C585E;            /* secondary text on vellum (AA) */
+
+  /* Type: one variable family, personality from the width axis */
+  --font: "Archivo Variable", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --wide: 125%;
+  --normal: 100%;
+  --narrow: 75%;
+
+  /* 1.333 scale from 18px */
+  --step--1: 0.875rem;
+  --step-0: 1.125rem;
+  --step-1: 1.5rem;
+  --step-2: 2rem;
+  --step-3: clamp(2rem, 1.4rem + 2vw, 2.666rem);
+  --step-4: clamp(2.1rem, 1.5rem + 2vw, 3.1rem);
+  --step-5: clamp(2.4rem, 1.5rem + 3vw, 3.9rem);
+  --step-6: clamp(2.7rem, 1.2rem + 4.6vw, 5.4rem);
+
+  /* Space & layout */
+  --gutter: clamp(20px, 3vw, 32px);
+  --max: 1360px;
+  --section: clamp(80px, 11vw, 160px);
+  --rule: 1px solid var(--linework);
+  --rule-soft: 1px solid var(--linework-soft);
+
+  --ease-draw: cubic-bezier(.65, .05, .25, 1);
+}

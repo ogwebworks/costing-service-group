@@ -1,0 +1,51 @@
+---
+import { sectors } from '../data/site';
+import { media } from '../lib/media';
+---
+<section class="drawer section" aria-labelledby="drawer-title">
+  <div class="wrap drawer__head">
+    <h2 id="drawer-title" class="display drawer__title">Twelve markets, one standard of accuracy</h2>
+    <p class="drawer__hint">From airports and stadiums to K-12 schools and police precincts. Scroll sideways to see all twelve.</p>
+  </div>
+
+  <div class="drawer__rail" tabindex="0" role="region" aria-labelledby="drawer-title">
+    <ul class="drawer__list" role="list">
+      {sectors.map((s, i) => (
+        <li class="folder">
+          <span class="folder__tab data">{s.name}</span>
+          <div class="photo folder__photo">
+            <img src={media(s.file)} alt="" width="800" height="459" loading="lazy" decoding="async" />
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .drawer { border-top: var(--rule); padding-bottom: calc(var(--section) * .75); }
+  .drawer__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: end; margin-bottom: 48px; }
+  .drawer__title { font-size: var(--step-4); max-width: 16ch; }
+  .drawer__hint { color: var(--ink-2); font-size: 1.0625rem; max-width: 36ch; }
+
+  .drawer__rail {
+    --edge: max(var(--gutter), (100vw - var(--max)) / 2);
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge);
+    padding-inline: var(--edge); padding-bottom: 20px;
+    scrollbar-width: thin; scrollbar-color: var(--linework) transparent;
+  }
+  .drawer__list { display: flex; gap: 6px; width: max-content; }
+  .folder { width: clamp(240px, 26vw, 340px); scroll-snap-align: start; }
+  .folder__tab {
+    display: inline-block; padding: 8px 16px 7px; margin-left: 0;
+    background: var(--sheet); border: var(--rule); border-bottom: 0;
+    font-size: .9375rem; font-weight: 600;
+  }
+  .folder:nth-child(3n + 2) .folder__tab { margin-left: 33%; }
+  .folder:nth-child(3n) .folder__tab { margin-left: 58%; }
+  .folder__photo { aspect-ratio: 800 / 459; border: var(--rule); }
+  .folder__photo img { filter: grayscale(.25); transition: filter .3s; }
+  .folder:hover .folder__photo img { filter: none; }
+
+  @media (max-width: 960px) { .drawer__head { grid-template-columns: 1fr; gap: 16px; } }
+</style>
