@@ -1,0 +1,43 @@
+---
+/** Closing call to action. */
+import { firm } from '../../data/site';
+import { img } from '../../lib/media';
+const photo = img('decatur-fire-station-1.jpg', { maxWidth: 1600 });
+---
+<section class="cta" aria-labelledby="cta-title">
+  <div class="cta__grid">
+    <h2 id="cta-title" class="cta__title display" data-reveal="stretch">Send us the drawings.</h2>
+    <div class="cta__photo photo" data-zoom="1.3">
+      <img src={photo.src} srcset={photo.srcset} sizes="(min-width: 960px) 46vw, 100vw" width={photo.width} height={photo.height} alt={photo.alt || 'Fire station in Decatur, Georgia'} loading="lazy" decoding="async" />
+    </div>
+    <div class="cta__body">
+      <p class="cta__lede lede" data-fade>
+        Concept sketches or a full set of construction documents. We’ll tell you what it will cost, and two senior
+        estimators will check the number before you see it.
+      </p>
+      <div class="cta__actions" data-fade>
+        <a class="btn btn--solid" href="/contact/" data-magnetic><span>Send us your drawings</span></a>
+        <a class="btn btn--line" href={firm.phoneHref} data-magnetic><span>Call {firm.phone}</span></a>
+      </div>
+      <p class="cta__hours" data-fade>{firm.hours.map(([d, h]) => `${d} ${h}`).join('. ')}.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta { padding-block: var(--section); background: var(--vellum); }
+  .cta__grid {
+    width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto;
+    display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); grid-template-rows: auto auto; gap: clamp(32px, 4vw, 64px) clamp(32px, 5vw, 96px);
+  }
+  .cta__title { grid-column: 1 / -1; font-size: var(--step-7); max-width: 11ch; }
+  .cta__photo { grid-column: 2; grid-row: 2; aspect-ratio: 3 / 2; }
+  .cta__body { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; justify-content: flex-end; gap: 28px; }
+  .cta__lede { max-width: 30ch; }
+  .cta__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .cta__hours { color: var(--ink-2); font-size: .9375rem; }
+  @media (max-width: 860px) {
+    .cta__grid { grid-template-columns: 1fr; }
+    .cta__photo, .cta__body { grid-column: 1; grid-row: auto; }
+  }
+</style>

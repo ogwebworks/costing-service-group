@@ -1,0 +1,181 @@
+---
+/**
+ * Scroll-linked tagline marquee, then a horizontal reel of eight projects (pinned on wide
+ * screens, swipeable on narrow ones). Each card measures the building with a dimension string.
+ */
+import DimensionLine from '../DimensionLine.astro';
+import projectsData from '../../data/projects.json';
+import { img } from '../../lib/media';
+
+const picks = [
+  'porsche-cars-north-america-headquarters', '1509', 'georgia-institute-of-technology-engineered-bio-systems-building',
+  'georgia-state-university-school-of-law', 'jackson-health-care', 'alderman-road-student-housing',
+  'binghamton-intermodal', '1507',
+];
+const all = projectsData.projects;
+const cards = picks.map((slug) => all.find((p) => p.slug === slug)!).map((p) => ({
+  ...p,
+  photo: img(p.image, { maxWidth: 800 }),
+  size: p.size.replace(' 26-acre headquarters', ' on 26 acres'),
+  value: p.estimatedValue.replace(' M', 'M'),
+}));
+const total = all.length;
+---
+<div class="marquee" data-marquee aria-hidden="true">
+  <div class="marquee__track" data-marquee-track>
+    {[0, 1, 2].map(() => (
+      <span class="marquee__item display">If you can build it, we can estimate it.<i class="marquee__tick"></i></span>
+    ))}
+  </div>
+</div>
+
+<section class="reel" data-reel aria-labelledby="reel-title">
+  <div class="reel__stage" data-reel-stage>
+    <div class="reel__track" data-reel-track>
+      <header class="reel__intro">
+        <h2 id="reel-title" class="reel__title display" data-reveal="stretch">Priced before they were built.</h2>
+        <p class="reel__lede">Eight of the 8,000+. The figure on each is the construction value we estimated.</p>
+        <a class="dimlink" href="/projects/">See all {total} projects</a>
+      </header>
+      <ul class="reel__list" role="list">
+        {cards.map((c) => (
+          <li class="rcard">
+            <a class="rcard__link" href={`/projects/${c.slug}/`} data-cursor="View">
+              <div class="rcard__photo photo">
+                <img src={c.photo.src} srcset={c.photo.srcset} sizes="(min-width: 768px) 30vw, 80vw" width={c.photo.width} height={c.photo.height} alt={c.imageAlt} loading="lazy" decoding="async" data-reel-img />
+              </div>
+              <div class="rcard__dim drawable"><DimensionLine label={c.size} knock="var(--sheet)" /></div>
+              <h3 class="rcard__name">{c.name}</h3>
+              <p class="rcard__meta">{c.location}<span class="rcard__sep" aria-hidden="true"></span>{c.client}</p>
+              <p class="rcard__value"><span class="rcard__amount">{c.value}</span> estimated value</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="reel__end" href="/projects/" data-cursor="Open">
+        <span class="reel__end-n display">{total}</span>
+        <span class="reel__end-l">projects in the portfolio. See them all.</span>
+      </a>
+    </div>
+    <div class="reel__progress" aria-hidden="true"><i data-reel-bar></i></div>
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger, reduce, ready, PIN_QUERY } from '../../scripts/motion';
+
+  // Marquee: moves only with scroll (so it never needs a pause button) and leans with scroll speed.
+  const marquee = document.querySelector<HTMLElement>('[data-marquee]');
+  if (marquee && !reduce) ready.then(() => {
+    const track = marquee.querySelector<HTMLElement>('[data-marquee-track]')!;
+    const skew = gsap.quickTo(track, 'skewX', { duration: 0.5, ease: 'power3.out' });
+    gsap.fromTo(track, { x: 0 }, {
+      x: () => -innerWidth * 0.9, ease: 'none',
+      scrollTrigger: {
+        trigger: marquee, start: 'top bottom', end: 'bottom top', scrub: 0.4, invalidateOnRefresh: true,
+        onUpdate: (self) => skew(gsap.utils.clamp(-7, 7, self.getVelocity() / -260)),
+      },
+    });
+  });
+
+  const root = document.querySelector<HTMLElement>('[data-reel]');
+  if (root && !reduce) ready.then(() => {
+    const track = root.querySelector<HTMLElement>('[data-reel-track]')!;
+    const bar = root.querySelector<HTMLElement>('[data-reel-bar]')!;
+    const mm = gsap.matchMedia();
+    mm.add(PIN_QUERY, () => {
+      root.classList.add('is-pinned');
+      const distance = () => Math.max(0, track.scrollWidth - innerWidth);
+      const move = gsap.to(track, {
+        x: () => -distance(), ease: 'none',
+        scrollTrigger: {
+          trigger: root, start: 'top top', end: () => `+=${distance()}`, pin: '[data-reel-stage]',
+          scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true,
+          onUpdate: (self) => gsap.set(bar, { scaleX: self.progress }),
+        },
+      });
+      // each photo drifts inside its frame as the card crosses the screen
+      const drifts = gsap.utils.toArray<HTMLElement>('[data-reel-img]', root).map((im) =>
+        gsap.fromTo(im, { xPercent: -9, scale: 1.18 }, {
+          xPercent: 9, scale: 1.18, ease: 'none',
+          scrollTrigger: { trigger: im.parentElement!, containerAnimation: move, start: 'left right', end: 'right left', scrub: true },
+        }),
+      );
+      const dims = gsap.utils.toArray<HTMLElement>('.rcard__dim', root).map((d) =>
+        ScrollTrigger.create({ trigger: d, containerAnimation: move, start: 'left 88%', once: true, onEnter: () => d.classList.add('is-drawn') }),
+      );
+      return () => {
+        root.classList.remove('is-pinned');
+        drifts.forEach((t) => t.scrollTrigger?.kill());
+        dims.forEach((t) => t.kill());
+      };
+    });
+    mm.add(`not all and ${PIN_QUERY}`, () => {
+      const dims = gsap.utils.toArray<HTMLElement>('.rcard__dim', root);
+      const st = ScrollTrigger.create({ trigger: root, start: 'top 80%', once: true, onEnter: () => dims.forEach((d) => d.classList.add('is-drawn')) });
+      return () => st.kill();
+    });
+  });
+</script>
+
+<style>
+  /* Marquee */
+  .marquee { overflow: hidden; padding-block: clamp(40px, 7vw, 96px) clamp(24px, 4vw, 56px); background: var(--sheet); }
+  .marquee__track { display: flex; width: max-content; will-change: transform; }
+  .marquee__item {
+    display: inline-flex; align-items: center; gap: .45em; padding-right: .45em; white-space: nowrap;
+    font-size: clamp(3.4rem, 1rem + 8.4vw, 10.5rem); color: var(--graphite);
+  }
+  .marquee__tick { display: inline-block; width: .5em; height: .06em; background: var(--csg-slate); transform: rotate(-45deg); }
+
+  /* Reel */
+  .reel { background: var(--sheet); }
+  .reel__stage { position: relative; padding-block: clamp(24px, 4vw, 48px) var(--section); overflow: hidden; }
+  .reel__track { display: flex; align-items: stretch; gap: clamp(20px, 2.4vw, 40px); padding-inline: var(--edge); }
+  .reel__intro { flex: 0 0 auto; width: min(34rem, 86vw); display: flex; flex-direction: column; justify-content: flex-end; gap: 24px; padding-bottom: 8px; }
+  .reel__title { font-size: var(--step-6); }
+  .reel__lede { color: var(--ink-2); max-width: 32ch; }
+  .reel__list { display: flex; gap: clamp(20px, 2.4vw, 40px); }
+  .rcard { flex: 0 0 auto; width: clamp(16rem, 27vw, 26rem); }
+  .rcard__link { display: block; text-decoration: none; }
+  .rcard__photo { aspect-ratio: 4 / 5; }
+  .rcard__photo img { transition: filter .6s; }
+  .rcard__link:hover .rcard__photo img { filter: saturate(1.15) contrast(1.05); }
+  .rcard__dim { margin-top: 14px; }
+  .rcard__name { margin-top: 14px; font-size: 1.375rem; font-weight: 650; font-stretch: 108%; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+  .rcard__meta { margin-top: 6px; color: var(--ink-2); font-size: .9375rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+  .rcard__sep { width: 10px; height: 1px; background: var(--linework); }
+  .rcard__value { margin-top: 10px; font-size: .9375rem; color: var(--ink-2); }
+  .rcard__amount { font-size: 1.5rem; font-weight: 650; color: var(--graphite); font-stretch: 92%; margin-right: 4px; }
+  .rcard__link:focus-visible { outline-offset: 6px; }
+  .reel__end {
+    flex: 0 0 auto; width: clamp(16rem, 24vw, 22rem); align-self: flex-start; aspect-ratio: 4 / 5;
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: 28px;
+    background: var(--graphite); color: var(--sheet); text-decoration: none; position: relative; overflow: hidden;
+  }
+  .reel__end::before { content: ""; position: absolute; inset: 0; background: var(--csg-slate); transform: scaleY(0); transform-origin: bottom; transition: transform .6s var(--ease-out); }
+  .reel__end:hover::before { transform: scaleY(1); }
+  .reel__end > * { position: relative; }
+  .reel__end-n { font-size: clamp(5rem, 9vw, 9rem); }
+  .reel__end-l { font-size: 1.125rem; max-width: 16ch; }
+  .reel__progress { display: none; }
+
+  .reel.is-pinned .reel__stage { height: 100svh; min-height: 560px; display: flex; flex-direction: column; justify-content: center; padding-block: 88px 64px; }
+  .reel.is-pinned .reel__track { width: max-content; }
+  .reel.is-pinned .rcard { width: clamp(14rem, min(27vw, (100svh - 340px) * .8), 26rem); }
+  .reel.is-pinned .reel__end { width: clamp(13rem, min(22vw, (100svh - 340px) * .72), 22rem); }
+  .reel.is-pinned .reel__progress {
+    display: block; position: absolute; left: var(--edge); right: var(--edge); bottom: 36px; height: 1px; background: var(--linework-soft);
+  }
+  .reel.is-pinned .reel__progress i { display: block; height: 100%; background: var(--graphite); transform: scaleX(0); transform-origin: left; }
+
+  /* Narrow screens (and reduced motion): native horizontal scroll with snapping */
+  .reel:not(.is-pinned) .reel__track { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); padding-bottom: 12px; }
+  .reel:not(.is-pinned) :is(.reel__intro, .rcard, .reel__end) { scroll-snap-align: start; }
+  @media (max-width: 767px) {
+    .reel:not(.is-pinned) .reel__track { flex-wrap: nowrap; }
+    .reel__intro { width: 82vw; }
+    .rcard { width: 78vw; }
+    .reel__end { width: 70vw; }
+  }
+</style>

@@ -1,0 +1,319 @@
+---
+/**
+ * Home hero: Atlanta as a live line drawing. Scrolling runs a red scan line across it that
+ * turns the drawing back into the real city, while a dimension string measures the built part
+ * and counts the projects CSG has estimated. See src/scripts/hero-gl.ts.
+ */
+import DimensionLine from '../DimensionLine.astro';
+import { firm } from '../../data/site';
+import { img, media } from '../../lib/media';
+const poster = img('atlanta-aerial-cityscape.jpg', { maxWidth: 1600 });
+const years = new Date().getFullYear() - firm.founded;
+---
+<section class="hero" data-hero data-header-theme="dark" aria-labelledby="hero-title">
+  <div class="hero__frame" data-hero-frame>
+    <img
+      class="hero__poster" data-hero-poster src={poster.src} srcset={poster.srcset} sizes="100vw"
+      width={poster.width} height={poster.height} alt="" fetchpriority="high" decoding="async"
+    />
+    <video class="hero__video" data-hero-video data-src={media('atlanta-aerial-720.mp4')} muted loop playsinline preload="none" aria-hidden="true"></video>
+    <canvas class="hero__gl" data-hero-gl aria-hidden="true"></canvas>
+    <div class="hero__shade" aria-hidden="true"></div>
+  </div>
+
+  <div class="hero__hud">
+    <span class="hero__coord data" aria-hidden="true">33.749° N, 84.388° W</span>
+    <button class="hero__pause" type="button" data-hero-pause aria-pressed="false" hidden>
+      <span class="hero__pause-icon" aria-hidden="true"></span>
+      <span data-hero-pause-label>Pause video</span>
+    </button>
+  </div>
+
+  <div class="hero__content" data-hero-content>
+    <h1 id="hero-title" class="hero__title display" data-reveal="stretch" data-reveal-on="intro">
+      Know what it will cost before the bids come in.
+    </h1>
+    <div class="hero__foot" data-hero-foot>
+      <p class="hero__lede">
+        Independent construction cost estimates for owners, architects and engineers since {firm.founded},
+        from the first concept to the final construction documents.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn--light" href="/contact/" data-magnetic><span>Send us your drawings</span></a>
+        <a class="btn btn--ghost-light" href="#record"><span>See our record</span></a>
+      </div>
+    </div>
+  </div>
+
+  <p class="hero__statement display" data-hero-statement aria-hidden="true">
+    <span class="hs-set hs-set--wide">
+      <span class="hs-line"><span>Every building starts</span></span>
+      <span class="hs-line"><span>as a set of drawings.</span></span>
+      <span class="hs-line"><span>We price them.</span></span>
+    </span>
+    <span class="hs-set hs-set--narrow">
+      <span class="hs-line"><span>Every building</span></span>
+      <span class="hs-line"><span>starts as a set</span></span>
+      <span class="hs-line"><span>of drawings.</span></span>
+      <span class="hs-line"><span>We price them.</span></span>
+    </span>
+  </p>
+
+  <div class="hero__measure" data-hero-measure aria-hidden="true">
+    <span class="hm__ext hm__ext--a"></span>
+    <span class="hm__line"><i></i><i></i></span>
+    <span class="hm__ext hm__ext--b"></span>
+    <span class="hm__label data"><b data-hero-n>0</b> projects estimated</span>
+  </div>
+
+  <div class="hero__years drawable" data-hero-years aria-hidden="true">
+    <DimensionLine label={`${years} years`} orientation="v" tone="light" knock="var(--ink)" />
+  </div>
+
+  <p class="hero__cue" aria-hidden="true"><i></i>Scroll to see it built</p>
+</section>
+
+<script>
+  import { gsap, reduce, ready, introDone, PIN_QUERY } from '../../scripts/motion';
+  import { HeroGL, scanTopX } from '../../scripts/hero-gl';
+
+  const root = document.querySelector<HTMLElement>('[data-hero]');
+  if (root) setup(root);
+
+  function setup(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const video = q<HTMLVideoElement>('[data-hero-video]');
+    const poster = q<HTMLImageElement>('[data-hero-poster]');
+    const canvas = q<HTMLCanvasElement>('[data-hero-gl]');
+    const pause = q<HTMLButtonElement>('[data-hero-pause]');
+    const pauseLabel = q<HTMLElement>('[data-hero-pause-label]');
+    const measure = q<HTMLElement>('[data-hero-measure]');
+    const count = q<HTMLElement>('[data-hero-n]');
+    const years = q<HTMLElement>('[data-hero-years]');
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    const phone = matchMedia('(max-width: 767px)').matches;
+    const useVideo = !reduce && !phone && !nav.connection?.saveData;
+
+    let gl: HeroGL | null = null;
+    try {
+      gl = new HeroGL(canvas, useVideo ? video : poster);
+      root.classList.add('has-gl');
+    } catch {
+      root.classList.add('no-gl');
+    }
+
+    // ---- progress → shader, measuring line, project count
+    const state = { p: 0 };
+    let lastN = -1;
+    const apply = () => {
+      const p = state.p;
+      gl?.setProgress(p);
+      root.style.setProperty('--p', p.toFixed(4));
+      // where the scan crosses the measuring line (the line sits near the bottom edge)
+      // (the canvas is CSS-scaled around 50% 60%, so map screen → canvas → screen)
+      const r = root.getBoundingClientRect();
+      const m = measure.getBoundingClientRect();
+      const s = Number(gsap.getProperty(canvas, 'scale')) || 1;
+      const ys = (m.top + m.height / 2 - r.top) / r.height;
+      const yc = 0.6 + (ys - 0.6) / s;
+      const xs = 0.5 + (scanTopX(p) - (0.14 / 0.86) * yc - 0.5) * s;
+      const inset = m.left - r.left;
+      const k = gsap.utils.clamp(0, 1, (xs * r.width - inset) / (r.width - 2 * inset));
+      measure.style.setProperty('--m', k.toFixed(4));
+      measure.classList.toggle('is-empty', k < 0.002);
+      measure.classList.toggle('is-labelled', k > 0.26);
+      const n = Math.round(gsap.utils.clamp(0, 1, (p - 0.05) / 0.85) * 8000);
+      if (n !== lastN) {
+        lastN = n;
+        count.textContent = n >= 8000 ? '8,000+' : n.toLocaleString('en-US');
+      }
+      years.classList.toggle('is-drawn', p > 0.86);
+    };
+    apply();
+
+    // ---- video + pause control (WCAG 2.2.2: anything that moves for more than 5 s can be paused)
+    let userPaused = false;
+    let onScreen = true;
+    const setPlaying = (play: boolean) => {
+      if (play) video.play().then(() => gl?.start()).catch(() => fallbackToPoster());
+      else { video.pause(); gl?.stop(); }
+    };
+    const fallbackToPoster = () => {
+      gl?.setSource(poster);
+      gl?.stop();
+      pause.hidden = true;
+    };
+    if (useVideo) {
+      video.src = video.dataset.src!;
+      video.preload = 'auto';
+      pause.hidden = false;
+      setPlaying(true);
+      pause.addEventListener('click', () => {
+        userPaused = !userPaused;
+        pause.setAttribute('aria-pressed', String(userPaused));
+        pauseLabel.textContent = userPaused ? 'Play video' : 'Pause video';
+        root.classList.toggle('is-paused', userPaused);
+        setPlaying(!userPaused && onScreen);
+      });
+      new IntersectionObserver(([e]) => {
+        onScreen = e.isIntersecting;
+        if (!userPaused) setPlaying(onScreen);
+      }).observe(root);
+    }
+
+    if (reduce) {
+      // One still frame: half drawing, half city.
+      state.p = 0.5;
+      apply();
+      years.classList.add('is-drawn');
+      return;
+    }
+
+    ready.then(() => {
+      const content = q<HTMLElement>('[data-hero-content]');
+      const statement = root.querySelectorAll<HTMLElement>('.hs-line > span');
+      const mm = gsap.matchMedia();
+      mm.add({ wide: PIN_QUERY, narrow: `not all and ${PIN_QUERY}` }, (ctx) => {
+        const wide = !!ctx.conditions?.wide;
+        const tl = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: root,
+            start: 'top top',
+            end: wide ? '+=175%' : '+=120%',
+            pin: true,
+            scrub: 0.6,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onRefresh: apply,
+          },
+        });
+        tl.to(state, { p: 1, duration: 0.88, onUpdate: apply }, 0.02)
+          .to(content, { yPercent: -10, autoAlpha: 0, duration: 0.2, ease: 'power2.in' }, 0)
+          .to('.hero__cue', { autoAlpha: 0, duration: 0.05 }, 0)
+          .fromTo(canvas, { scale: 1.12 }, { scale: 1, duration: 1 }, 0)
+          .fromTo(statement, { y: 0, yPercent: 115 }, { yPercent: 0, duration: 0.2, stagger: 0.06, ease: 'power3.out' }, 0.4)
+          .to({}, { duration: 0.12 });
+        return () => { state.p = 0; apply(); };
+      });
+    });
+
+    // A gentle push-in while the intro clears, so the drawing never sits still on arrival.
+    const frame = q<HTMLElement>('[data-hero-frame]');
+    gsap.set(frame, { scale: 1.08 });
+    introDone().then(() => gsap.to(frame, { scale: 1, duration: 2.6, ease: 'expo.out' }));
+  }
+</script>
+
+<style>
+  .hero {
+    --p: 0;
+    position: relative; height: 100vh; height: 100svh; min-height: 560px;
+    background: var(--ink); color: var(--sheet); overflow: hidden; isolation: isolate;
+  }
+  .hero__frame { position: absolute; inset: 0; overflow: hidden; }
+  .hero__poster, .hero__video, .hero__gl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero__video { opacity: 0; }
+  .hero.no-gl .hero__video { opacity: 1; }
+  .hero__gl { transform-origin: 50% 60%; }
+  .hero.no-gl .hero__gl { display: none; }
+  .hero.has-gl .hero__poster { visibility: hidden; }
+  .hero__shade {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(90deg, rgb(20 27 32 / .82) 0%, rgb(20 27 32 / .5) 34%, rgb(20 27 32 / 0) 62%),
+      linear-gradient(0deg, rgb(20 27 32 / .88) 0%, rgb(20 27 32 / .5) 22%, rgb(20 27 32 / 0) 48%);
+    opacity: calc(.92 - var(--p) * .12);
+  }
+  .hero.no-gl .hero__shade { opacity: 1; }
+
+  /* HUD */
+  .hero__hud {
+    position: absolute; z-index: 2; top: 100px; right: var(--edge);
+    display: flex; align-items: center; gap: 20px; font-size: .8125rem; color: var(--on-dark-2);
+  }
+  .hero__coord { letter-spacing: .02em; text-shadow: 0 1px 10px rgb(0 0 0 / .7); }
+  .hero__pause {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 14px;
+    background: rgb(20 27 32 / .55); border: 1px solid rgb(247 248 246 / .3); border-radius: 2px;
+    color: var(--sheet); font-size: .8125rem; cursor: pointer; backdrop-filter: blur(6px);
+  }
+  .hero__pause:hover { border-color: var(--sheet); }
+  .hero__pause-icon { width: 10px; height: 12px; border-inline: 3px solid currentColor; }
+  .hero.is-paused .hero__pause-icon {
+    border: 0; width: 0; height: 0; border-left: 10px solid currentColor;
+    border-top: 6px solid transparent; border-bottom: 6px solid transparent;
+  }
+
+  /* Content */
+  .hero__content { position: absolute; z-index: 2; left: var(--edge); right: var(--edge); bottom: clamp(84px, 12vh, 132px); }
+  .hero__title { font-size: clamp(2.75rem, .6rem + 7.4vw, 8.9rem); max-width: 11.5em; }
+  .hero__foot {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: 28px 56px; margin-top: clamp(24px, 4.5vh, 48px);
+  }
+  .hero__lede { max-width: 46ch; color: var(--on-dark-2); font-size: clamp(1.0625rem, .95rem + .35vw, 1.3rem); line-height: 1.5; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  /* Second statement, revealed by the scan */
+  .hero__statement {
+    position: absolute; z-index: 2; left: var(--edge); right: var(--edge); bottom: clamp(108px, 17vh, 176px);
+    font-size: clamp(2.2rem, .9rem + 4.6vw, 6.4rem); pointer-events: none;
+  }
+  .hs-set { display: block; }
+  .hs-set--narrow { display: none; }
+  .hs-line { display: block; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; white-space: nowrap; }
+  .hs-line > span { display: inline-block; }
+  :global(html.motion) .hs-line > span { transform: translateY(115%); }
+
+  /* Measuring line that follows the scan */
+  .hero__measure {
+    --m: 0;
+    position: absolute; z-index: 2; left: var(--edge); bottom: 44px; height: 28px;
+    width: calc((100% - 2 * var(--edge)) * var(--m)); color: rgb(247 248 246 / .92);
+  }
+  .hm__line { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: currentColor; }
+  .hm__line i { position: absolute; top: 50%; width: 11px; height: 1.5px; background: currentColor; transform: translate(-50%, -50%) rotate(-45deg); }
+  .hm__line i:first-child { left: 0; }
+  .hm__line i:last-child { left: 100%; background: var(--redline-on-dark); }
+  .hm__ext { position: absolute; top: 0; bottom: 0; width: 1px; background: currentColor; opacity: .75; }
+  .hm__ext--a { left: 0; }
+  .hm__ext--b { right: 0; background: var(--redline-on-dark); opacity: 1; }
+  .hm__label {
+    position: absolute; left: 50%; top: 50%; translate: -50% -50%; white-space: nowrap;
+    padding: 0 .7em; background: var(--ink); font-size: .9375rem; line-height: 1.7; color: var(--sheet);
+    opacity: 0; transition: opacity .35s;
+  }
+  .hm__label b { font-weight: 650; }
+  .hero__measure.is-labelled .hm__label { opacity: 1; }
+  .hero__measure.is-empty { visibility: hidden; }
+
+  .hero__years { position: absolute; z-index: 2; right: calc(var(--edge) - 34px); top: 160px; bottom: 112px; width: 28px; }
+
+  .hero__cue {
+    position: absolute; z-index: 2; left: var(--edge); bottom: 26px;
+    display: flex; align-items: center; gap: 12px; font-size: .8125rem; color: var(--on-dark-2);
+  }
+  .hero__cue i { width: 1px; height: 34px; background: currentColor; transform-origin: top; animation: cue 2.4s var(--ease-draw) .8s 3 both; }
+  @keyframes cue { 0% { transform: scaleY(0); } 45% { transform: scaleY(1); transform-origin: top; } 55% { transform: scaleY(1); transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+  @media (max-width: 1100px) {
+    .hero__years { display: none; }
+  }
+  @media (max-width: 767px) {
+    .hero__hud { top: 92px; }
+    .hero__content { bottom: 76px; }
+    .hero__foot { flex-direction: column; align-items: flex-start; }
+    .hero__actions { width: 100%; }
+    .hero__actions .btn { flex: 1 1 auto; }
+    .hero__statement { font-size: clamp(1.75rem, 7.9vw, 2.6rem); bottom: 104px; }
+    .hs-set--wide { display: none; }
+    .hs-set--narrow { display: block; }
+    .hero__measure { bottom: 36px; }
+    .hm__label { font-size: .8125rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__statement, .hero__measure, .hero__cue { display: none; }
+    .hero__cue i { animation: none; }
+  }
+</style>

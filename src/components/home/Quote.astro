@@ -1,0 +1,88 @@
+---
+/** Client quote: the words light up as you scroll, then the red pencil circles the result. */
+import { quote } from '../../data/site';
+import { img } from '../../lib/media';
+const bg = img('home-testimonial-bkg.jpg', { maxWidth: 2048 });
+const [before, after] = quote.text.split(quote.mark);
+const words = (t: string) => t.trim().split(/\s+/).filter(Boolean);
+---
+<section class="quote on-dark" data-quote data-header-theme="dark" aria-labelledby="quote-title">
+  <h2 id="quote-title" class="visually-hidden">What a client said</h2>
+  <div class="quote__stage" data-quote-stage>
+    <div class="quote__bg photo" data-zoom="1.3" aria-hidden="true">
+      <img src={bg.src} srcset={bg.srcset} sizes="100vw" width={bg.width} height={bg.height} alt="" loading="lazy" decoding="async" />
+    </div>
+    <div class="quote__shade" aria-hidden="true"></div>
+    <figure class="quote__fig">
+      <blockquote class="quote__text display">
+        <p>
+          <span class="qm" aria-hidden="true">“</span>{words(before).map((w) => <span class="qw">{w} </span>)}<span class="quote__mark redline redline--ellipse" data-quote-mark>
+            <span class="redline__content">{words(quote.mark).map((w, i, a) => <span class="qw">{w}{i < a.length - 1 ? ' ' : ''}</span>)}</span>
+            <svg class="redline__mark" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M162 13 C 198 23, 199 55, 150 68 C 103 79, 28 74, 11 52 C -3 33, 32 9, 99 7 C 141 6, 171 12, 184 23" pathLength="1" vector-effect="non-scaling-stroke" /></svg>
+          </span>{words(after).map((w, i) => <span class="qw">{i === 0 && /^[.,;:]/.test(w) ? '' : ' '}{w}</span>)}<span class="qm" aria-hidden="true">”</span>
+        </p>
+      </blockquote>
+      <figcaption class="quote__cite">
+        <span class="quote__name">{quote.name}</span>
+        <span>{quote.role}, {quote.org}</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<script>
+  import { gsap, reduce, ready, PIN_QUERY } from '../../scripts/motion';
+  const root = document.querySelector<HTMLElement>('[data-quote]');
+  if (root) {
+    const mark = root.querySelector<HTMLElement>('[data-quote-mark]')!;
+    if (reduce) mark.classList.add('is-drawn');
+    else ready.then(() => {
+      const ws = root.querySelectorAll<HTMLElement>('.qw');
+      const mm = gsap.matchMedia();
+      mm.add({ wide: PIN_QUERY, narrow: `not all and ${PIN_QUERY}` }, (ctx) => {
+        const wide = !!ctx.conditions?.wide;
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: root,
+            start: wide ? 'top top' : 'top 70%',
+            end: wide ? '+=110%' : 'bottom 75%',
+            pin: wide ? '[data-quote-stage]' : false,
+            scrub: 0.5,
+            anticipatePin: 1,
+            onUpdate: (self) => mark.classList.toggle('is-drawn', self.progress > 0.82),
+          },
+        });
+        tl.fromTo(ws, { opacity: 0.14 }, { opacity: 1, stagger: 0.08, duration: 0.3, ease: 'none' })
+          .to({}, { duration: 0.4 });
+        return () => mark.classList.remove('is-drawn');
+      });
+    });
+  }
+</script>
+
+<style>
+  .quote { position: relative; background: var(--ink); }
+  .quote__stage { position: relative; min-height: 100svh; display: grid; align-items: center; overflow: hidden; padding: var(--section) var(--edge); }
+  .quote__bg { position: absolute; inset: 0; }
+  .quote__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(20 27 32 / .72), rgb(20 27 32 / .86)); }
+  .quote__fig { position: relative; max-width: 1200px; }
+  .quote__text { font-size: clamp(2rem, .9rem + 3.6vw, 5rem); line-height: 1.06; letter-spacing: -0.025em; --wdth: 112; }
+  .quote__text p { max-width: none; text-wrap: balance; }
+  .qm { color: var(--csg-slate-light); }
+  .qw { white-space: pre-wrap; }
+  .quote__cite { display: grid; gap: 4px; margin-top: clamp(28px, 4vw, 48px); padding-left: 28px; position: relative; color: var(--on-dark-2); }
+  .quote__cite::before { content: ""; position: absolute; left: 0; top: .8em; width: 16px; height: 1px; background: var(--csg-slate-light); }
+  .quote__name { color: var(--sheet); font-weight: 600; }
+
+  /* Redline markup (same geometry as components/Redline.astro, drawn on demand) */
+  .redline { position: relative; display: inline-block; white-space: nowrap; }
+  .redline__content { position: relative; z-index: 1; }
+  .redline__mark {
+    position: absolute; left: -.42em; top: -.3em; width: calc(100% + .84em); height: calc(100% + .6em);
+    pointer-events: none; overflow: visible; max-width: none; fill: none;
+    stroke: var(--redline-on-dark); stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .redline__mark path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .9s var(--ease-draw); }
+  .quote__mark.is-drawn .redline__mark path { stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: reduce) { .redline__mark path { transition: none; } }
+</style>

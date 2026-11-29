@@ -1,0 +1,35 @@
+---
+/** Full-bleed photo that opens from a small frame as it scrolls in, with the approach in one line. */
+import { img } from '../../lib/media';
+const photo = img('blueprints-on-table.jpg', { maxWidth: 2048 });
+---
+<section class="band on-dark" data-header-theme="dark" aria-labelledby="band-title">
+  <div class="band__frame photo" data-open data-zoom="1.35">
+    <img src={photo.src} srcset={photo.srcset} sizes="100vw" width={photo.width} height={photo.height} alt={photo.alt || 'Three people marking up a set of construction drawings on a table'} loading="lazy" decoding="async" />
+    <div class="band__shade" aria-hidden="true"></div>
+    <div class="band__copy">
+      <h2 id="band-title" class="band__title display" data-reveal="stretch">We price what the drawings don’t show.</h2>
+      <p class="band__text" data-fade>
+        We study every sheet, then look past it: how the building will be put together, which materials are on the table,
+        where it stands and what the market is doing. That is where hidden costs live.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .band { background: var(--vellum); padding-bottom: 0; }
+  .band__frame { position: relative; height: 112svh; min-height: 620px; }
+  .band__frame img { position: absolute; inset: 0; }
+  .band__shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgb(20 27 32 / .86) 0%, rgb(20 27 32 / .35) 46%, rgb(20 27 32 / .1) 100%); }
+  .band__copy {
+    position: absolute; left: var(--edge); right: var(--edge); bottom: clamp(48px, 9vh, 120px);
+    display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 24px 64px; align-items: end; color: var(--sheet);
+  }
+  .band__title { font-size: var(--step-6); max-width: 12ch; }
+  .band__text { color: var(--on-dark-2); max-width: 36ch; }
+  @media (max-width: 860px) {
+    .band__copy { grid-template-columns: 1fr; }
+    .band__frame { height: 92svh; }
+  }
+</style>

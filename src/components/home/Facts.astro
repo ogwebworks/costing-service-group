@@ -1,0 +1,84 @@
+---
+/** "One discipline": the firm's numbers, each measured with a dimension string. */
+import DimensionLine from '../DimensionLine.astro';
+import { firm } from '../../data/site';
+import { img } from '../../lib/media';
+const photo = img('home-stats-bkg.jpg', { maxWidth: 1200 });
+const years = new Date().getFullYear() - firm.founded;
+const facts = [
+  { n: 8000, suffix: '+', label: 'projects estimated' },
+  { n: 750, suffix: '+', label: 'clients' },
+  { n: firm.awardTeams, suffix: '', label: 'award-winning design teams' },
+  { n: firm.agencies, suffix: '', label: 'agencies certify us' },
+];
+---
+<section class="facts" aria-labelledby="facts-title">
+  <div class="facts__grid">
+    <div class="facts__photo photo" data-zoom="1.28" data-clip>
+      <img src={photo.src} srcset={photo.srcset} sizes="(min-width: 960px) 40vw, 100vw" width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async" />
+    </div>
+
+    <div class="facts__text">
+      <h2 id="facts-title" class="facts__title display" data-reveal="stretch">One discipline for {years} years.</h2>
+      <p class="facts__lede lede" data-fade>
+        Since {firm.founded} we have done one thing: work out what buildings will cost. Owners, architects, engineers,
+        program managers and contractors use our numbers to set budgets and make design decisions.
+      </p>
+
+      <dl class="facts__list">
+        {facts.map((f, i) => (
+          <div class="fact" data-fade data-fade-delay={i * 90}>
+            <dt class="fact__dim" data-draw><DimensionLine label={f.label} knock="var(--vellum)" /></dt>
+            <dd class="fact__n" data-count={f.n} data-suffix={f.suffix}>{f.n.toLocaleString('en-US')}{f.suffix}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <ul class="facts__notes" role="list">
+        <li data-fade>Two senior estimators review every estimate before it reaches you.</li>
+        <li data-fade>100% woman-owned and WBENC certified. Every senior estimator is certified by the American Society of Professional Estimators.</li>
+        <li data-fade>No appointment needed. Call and you’ll talk to an estimator.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, reduce, ready } from '../../scripts/motion';
+  // The photo frame wipes open from the bottom as it enters.
+  if (!reduce) ready.then(() => {
+    gsap.utils.toArray<HTMLElement>('[data-clip]').forEach((el) => {
+      gsap.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, {
+        clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut',
+        scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+      });
+    });
+  });
+</script>
+
+<style>
+  .facts { padding-block: var(--section); }
+  .facts__grid {
+    width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto;
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 112px); align-items: start;
+  }
+  .facts__photo { aspect-ratio: 4 / 5; position: sticky; top: 104px; }
+  .facts__title { font-size: var(--step-6); max-width: 9ch; }
+  .facts__lede { margin-top: clamp(24px, 3vw, 40px); max-width: 38ch; color: var(--ink-2); }
+  .facts__list { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 4vw, 56px) clamp(24px, 3vw, 48px); margin-top: clamp(48px, 6vw, 88px); }
+  .fact { display: flex; flex-direction: column-reverse; gap: 10px; }
+  .fact__n { font-size: clamp(3rem, 1.6rem + 4.4vw, 6.25rem); font-weight: 700; font-stretch: 94%; letter-spacing: -0.035em; line-height: 1; }
+  .facts__notes { margin-top: clamp(48px, 6vw, 80px); display: grid; gap: 0; border-top: var(--rule); }
+  .facts__notes li { padding: 18px 0 18px 36px; border-bottom: var(--rule-soft); position: relative; max-width: 60ch; }
+  .facts__notes li::before {
+    content: ""; position: absolute; left: 4px; top: 1.45em; width: 14px; height: 1.5px; background: var(--csg-slate); transform: rotate(-45deg);
+  }
+
+  @media (max-width: 959px) {
+    .facts__grid { grid-template-columns: 1fr; }
+    .facts__photo { position: relative; top: 0; aspect-ratio: 3 / 2; order: 2; }
+  }
+  @media (max-width: 520px) {
+    .facts__list { grid-template-columns: 1fr; }
+  }
+</style>

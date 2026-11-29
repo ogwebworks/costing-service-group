@@ -1,0 +1,149 @@
+---
+/**
+ * The twelve markets as an index. On a mouse, the row under the pointer widens on the
+ * variable width axis and its photo follows the pointer. On touch, each row shows its photo.
+ * Rows link to a project page when CSG's portfolio has one for that example.
+ */
+import { sectors } from '../../data/site';
+import { img } from '../../lib/media';
+
+const examples: Record<string, { text: string; href?: string }> = {
+  'Arts': { text: 'The Lucas Theatre for the Arts, Savannah', href: '/projects/the-lucas-theatre-for-the-arts/' },
+  'Aviation': { text: 'Delta Sky Club patio, Hartsfield-Jackson', href: '/projects/delta-sky-club-patio/' },
+  'Corporate': { text: 'Porsche Cars North America headquarters', href: '/projects/porsche-cars-north-america-headquarters/' },
+  'Government': { text: 'MLK Federal Building, Atlanta' },
+  'Healthcare': { text: 'Grady Memorial Hospital, Atlanta', href: '/projects/grady-perioperative-and-hybrid-operating-room/' },
+  'Higher education': { text: 'Emory University Campus Life Center', href: '/projects/1509/' },
+  'K-12': { text: 'Boyd Elementary School, Atlanta', href: '/projects/1507/' },
+  'Transportation': { text: 'Binghamton Intermodal transit station', href: '/projects/binghamton-intermodal/' },
+  'Sustainable & LEED': { text: 'A LEED Green Associate on staff' },
+  'Parks & recreation': { text: 'Atlanta BeltLine Eastside Trail', href: '/projects/atlanta-beltline-east-side-trail/' },
+  'Public safety': { text: 'Decatur Fire Station No. 2', href: '/projects/decatur-fire-station-number-2/' },
+  'Stadiums': { text: 'Cardinal Stadium, Louisville' },
+};
+const rows = sectors.map((s) => ({ ...s, ...examples[s.name], photo: img(s.file, { maxWidth: 800 }) }));
+---
+<section class="markets on-dark" data-markets data-header-theme="dark" aria-labelledby="markets-title">
+  <div class="wrap">
+    <div class="markets__head">
+      <h2 id="markets-title" class="markets__title display" data-reveal="stretch">From fire stations to stadiums.</h2>
+      <p class="markets__lede" data-fade>Twelve markets, with one example from each.</p>
+    </div>
+
+    <ul class="markets__list" role="list" data-mk-list>
+      {rows.map((r, i) => {
+        const Tag = r.href ? 'a' : 'div';
+        return (
+          <li class="mk" data-i={i}>
+            <Tag class="mk__row" href={r.href} data-cursor={r.href ? 'View' : undefined}>
+              <span class="mk__name display">{r.name}</span>
+              <span class="mk__ex">{r.text}</span>
+              <span class="mk__thumb photo" aria-hidden="true">
+                <img src={r.photo.src} width={r.photo.width} height={r.photo.height} alt="" loading="lazy" decoding="async" style={`object-position:50% ${r.keep === 'top' ? '0%' : '100%'}`} />
+              </span>
+            </Tag>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+
+  <div class="mk-float" data-mk-float aria-hidden="true"><div class="mk-float__inner">
+    {rows.map((r) => (
+      <span class="mk-float__img">
+        <img src={r.photo.src} srcset={r.photo.srcset} sizes="440px" width={r.photo.width} height={r.photo.height} alt="" loading="lazy" decoding="async" style={`object-position:50% ${r.keep === 'top' ? '0%' : '100%'}`} />
+      </span>
+    ))}
+  </div></div>
+</section>
+
+<script>
+  import { gsap, reduce, finePointer } from '../../scripts/motion';
+  const root = document.querySelector<HTMLElement>('[data-markets]');
+  if (root && finePointer && !reduce) {
+    const list = root.querySelector<HTMLElement>('[data-mk-list]')!;
+    const float = root.querySelector<HTMLElement>('[data-mk-float]')!;
+    const imgs = Array.from(float.querySelectorAll<HTMLElement>('.mk-float__img'));
+    root.classList.add('has-float');
+    const xTo = gsap.quickTo(float, 'x', { duration: 0.7, ease: 'power3.out' });
+    const yTo = gsap.quickTo(float, 'y', { duration: 0.7, ease: 'power3.out' });
+    const rTo = gsap.quickTo(float, 'rotation', { duration: 0.9, ease: 'power3.out' });
+    let lastX = 0;
+    let current = -1;
+    list.addEventListener('pointermove', (e) => {
+      xTo(e.clientX);
+      yTo(e.clientY);
+      rTo(gsap.utils.clamp(-9, 9, (e.clientX - lastX) * 0.6));
+      lastX = e.clientX;
+    });
+    list.addEventListener('pointerover', (e) => {
+      const li = (e.target as Element).closest<HTMLElement>('.mk');
+      if (!li) return;
+      const i = Number(li.dataset.i);
+      if (i === current) return;
+      if (current < 0) gsap.set(float, { x: e.clientX, y: e.clientY });
+      imgs.forEach((im, k) => {
+        if (k === i) {
+          gsap.set(im, { zIndex: 2 });
+          gsap.fromTo(im, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, ease: 'expo.out', overwrite: true });
+        } else gsap.set(im, { zIndex: k === current ? 1 : 0 });
+      });
+      current = i;
+      float.classList.add('is-on');
+    });
+    list.addEventListener('pointerleave', () => {
+      float.classList.remove('is-on');
+      current = -1;
+    });
+  }
+</script>
+
+<style>
+  .markets { background: var(--graphite); padding-block: var(--section); position: relative; }
+  .markets__head { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 24px 64px; align-items: end; margin-bottom: clamp(40px, 5vw, 72px); }
+  .markets__title { font-size: var(--step-6); max-width: 11ch; }
+  .markets__lede { color: var(--on-dark-2); max-width: 30ch; }
+
+  .markets__list { border-top: var(--rule-dark); }
+  .mk { border-bottom: var(--rule-dark); }
+  .mk__row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px 32px;
+    padding-block: clamp(14px, 1.6vw, 22px); text-decoration: none; color: var(--sheet); position: relative;
+  }
+  .mk__name {
+    font-size: clamp(2rem, 1rem + 3.4vw, 4.4rem); line-height: 1; --wdth: 80;
+    transition: --wdth .8s var(--ease-out), color .4s;
+  }
+  .mk__ex { color: var(--on-dark-2); font-size: .9375rem; text-align: right; transition: color .4s; }
+  .mk__thumb { display: none; }
+  .mk__row:is(:hover, :focus-visible) .mk__name { --wdth: 125; }
+  .mk__row:is(:hover, :focus-visible) .mk__ex { color: var(--sheet); }
+  a.mk__row::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--csg-slate-light);
+    transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease-out);
+  }
+  a.mk__row:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+  .markets.has-float .markets__list:hover .mk__row:not(:hover) .mk__name { color: rgb(247 248 246 / .35); }
+
+  .mk-float {
+    position: fixed; left: 0; top: 0; z-index: 5; width: clamp(280px, 30vw, 440px); aspect-ratio: 2.3 / 1;
+    margin: calc(clamp(280px, 30vw, 440px) / -2.3 / 2) 0 0 calc(clamp(280px, 30vw, 440px) / -2);
+    pointer-events: none; display: none;
+  }
+  .markets.has-float .mk-float { display: block; }
+  .mk-float__inner { position: absolute; inset: 0; opacity: 0; transform: scale(.8); transition: opacity .35s, transform .5s var(--ease-out); }
+  .mk-float.is-on .mk-float__inner { opacity: 1; transform: scale(1); }
+  .mk-float__img { position: absolute; inset: 0; overflow: hidden; }
+  .mk-float__img img { width: 100%; height: 100%; object-fit: cover; }
+
+  @media (hover: none), (pointer: coarse), (max-width: 767px) {
+    .markets__head { grid-template-columns: 1fr; }
+    .mk__row { grid-template-columns: minmax(0, 1fr) 96px; }
+    .mk__ex { grid-column: 1; text-align: left; }
+    .mk__thumb { display: block; grid-column: 2; grid-row: 1 / 3; align-self: center; aspect-ratio: 2.3 / 1; }
+    .mk__name { --wdth: 100; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mk__name, .mk__ex, a.mk__row::after { transition: none; }
+  }
+</style>

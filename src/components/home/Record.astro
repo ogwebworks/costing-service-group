@@ -1,0 +1,439 @@
+---
+/**
+ * "The record": CSG's eight published estimate-vs-bid results.
+ * Wide screens: the section pins and steps through the projects as you scroll; odometer
+ * figures roll to each estimate and bid, and each result drops onto a signed dot plot.
+ * Narrow screens: a list of cards with a small dot plot each. The full table is always
+ * one click away (and is what screen readers get on wide screens, where the stage is hidden).
+ */
+import Redline from '../Redline.astro';
+import { ledger, ledgerSummary } from '../../data/site';
+import { usd } from '../../lib/format';
+
+const rows = ledger.map((r) => ({
+  ...r,
+  shown: (r.deviation >= 0 ? '+' : '−') + Math.abs(r.deviation).toFixed(1) + '%',
+  side: r.deviation >= 0 ? 'over the bid' : 'under the bid',
+}));
+const n = rows.length;
+const median = ledgerSummary.median.toFixed(1) + '%';
+const words = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
+
+// Plot geometry in percent of the plot width. Axis runs from −2.5% to +2.5%.
+const AX = 2.5;
+const x = (pct: number) => ((pct + AX) / (2 * AX)) * 100;
+const ticks = [-2, -1, 0, 1, 2];
+const data = JSON.stringify(rows.map((r) => ({ e: r.estimate, b: r.bid, s: r.shown, side: r.side })));
+---
+<section class="record" id="record" data-record aria-labelledby="record-title" style={`--n:${n}`}>
+  <div class="record__stage" data-record-stage>
+    <header class="record__head">
+      <h2 id="record-title" class="record__title heading" data-reveal="lines">Our estimates next to the bids that came back.</h2>
+      <div class="record__aside">
+        <p class="record__intro" data-fade>
+          Eight projects, with our estimate and the bid side by side. Every one came in within 2% of the bid.
+        </p>
+        <div class="record__index" aria-hidden="true">
+          <span class="data"><span data-rec-step>1</span> of {n}</span>
+          <span class="record__ticks">{rows.map(() => <i></i>)}</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="record__body" aria-hidden="true">
+      <div class="record__names" data-rec-names>
+        {rows.map((r, i) => (
+          <div class="rn" data-i={i}>
+            <p class="rn__name heading"><span>{r.project}</span></p>
+            <p class="rn__meta"><span>{[r.detail, r.location].filter(Boolean).join(', ')}</span></p>
+          </div>
+        ))}
+        <div class="rn rn--summary" data-i={n}>
+          <p class="rn__name heading"><span>All eight, side by side</span></p>
+          <p class="rn__meta"><span>{words[ledgerSummary.over]} came in above the bid and {words[ledgerSummary.under].toLowerCase()} below.</span></p>
+        </div>
+      </div>
+
+      <dl class="record__figs" data-rec-figs>
+        <div class="rf">
+          <dt>Our estimate</dt>
+          <dd class="odo" data-odo="e"></dd>
+        </div>
+        <div class="rf">
+          <dt>Bid</dt>
+          <dd class="odo" data-odo="b"></dd>
+        </div>
+        <div class="rf rf--diff">
+          <dt>Difference</dt>
+          <dd><span class="rf__pct" data-rec-diff>{rows[0].shown}</span> <span class="rf__side" data-rec-side>{rows[0].side}</span></dd>
+        </div>
+      </dl>
+
+      <div class="record__summary" data-rec-summary>
+        <p class="rs__label">Median difference</p>
+        <p class="rs__value"><Redline variant={1} mode="hover" class="rs__ring">{median}</Redline></p>
+      </div>
+    </div>
+
+    <figure class="record__plot" aria-hidden="true">
+      <div class="rp__area">
+        <svg class="rp__grid" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <rect class="rp__band" x={x(-2)} y="70" width={x(2) - x(-2)} height="10" />
+          <line class="rp__axis" x1="0" x2="100" y1="80" y2="80" />
+          {ticks.map((t) => <line class:list={['rp__tick', { 'rp__tick--zero': t === 0 }]} x1={x(t)} x2={x(t)} y1={t === 0 ? 6 : 74} y2="86" />)}
+        </svg>
+        {rows.map((r, i) => (
+          <span class="rp__dot" data-dot={i} style={`left:${x(r.deviation)}%`}>
+            <i class="rp__stem"></i><i class="rp__mark"></i><span class="rp__value data">{r.shown}</span>
+          </span>
+        ))}
+      </div>
+      <div class="rp__labels data">
+        {ticks.map((t) => <span style={`left:${x(t)}%`}>{t > 0 ? '+' : t < 0 ? '−' : ''}{Math.abs(t)}%</span>)}
+      </div>
+      <div class="rp__ends">
+        <span>Under the bid</span>
+        <span class="rp__band-label">Within 2% of the bid</span>
+        <span>Over the bid</span>
+      </div>
+      <div class="rp__tip" data-rec-tip hidden></div>
+    </figure>
+  </div>
+
+  <ol class="record__cards" role="list">
+    {rows.map((r) => (
+      <li class="rc" data-fade>
+        <h3 class="rc__name">{r.project}</h3>
+        <p class="rc__meta">{[r.detail, r.location].filter(Boolean).join(', ')}</p>
+        <div class="rc__plot" aria-hidden="true">
+          <span class="rc__zero"></span>
+          <span class="rc__dot" style={`left:${x(r.deviation)}%`}></span>
+        </div>
+        <dl class="rc__figs">
+          <div><dt>Our estimate</dt><dd class="data">{usd(r.estimate)}</dd></div>
+          <div><dt>Bid</dt><dd class="data">{usd(r.bid)}</dd></div>
+          <div><dt>Difference</dt><dd class="rc__diff">{r.shown} <span>{r.side}</span></dd></div>
+        </dl>
+      </li>
+    ))}
+  </ol>
+
+  <details class="record__table wrap">
+    <summary><span>Show all eight as a table</span></summary>
+    <table>
+      <caption>Our estimates compared with the bids received. Difference is (estimate − bid) ÷ bid, rounded to one decimal as CSG publishes it.</caption>
+      <thead><tr><th scope="col">Project</th><th scope="col">Location</th><th scope="col" class="num">Our estimate</th><th scope="col" class="num">Bid</th><th scope="col" class="num">Difference</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr>
+            <th scope="row">{r.project}{r.detail && <span class="t-detail">, {r.detail}</span>}</th>
+            <td>{r.location}</td>
+            <td class="num data">{usd(r.estimate)}</td>
+            <td class="num data">{usd(r.bid)}</td>
+            <td class="num data">{r.shown} <span class="t-side">{r.side}</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+  <script type="application/json" data-rec-data set:html={data} />
+</section>
+
+<script>
+  import { gsap, ScrollTrigger, reduce, ready, PIN_QUERY } from '../../scripts/motion';
+
+  type Row = { e: number; b: number; s: string; side: string };
+  const root = document.querySelector<HTMLElement>('[data-record]');
+  if (root) setup(root);
+
+  /** Rolling-digit number: 8 digit slots in the pattern dd,ddd,ddd; leading slots fold away. */
+  function odometer(el: HTMLElement) {
+    const order = ['d', 'd', ',', 'd', 'd', 'd', ',', 'd', 'd', 'd'];
+    el.innerHTML = '';
+    const cur = document.createElement('span');
+    cur.className = 'odo__cur';
+    cur.textContent = '$';
+    el.append(cur);
+    const slots: { el: HTMLElement; strip?: HTMLElement; kind: string }[] = [];
+    for (const kind of order) {
+      const s = document.createElement('span');
+      s.className = kind === 'd' ? 'odo__slot' : 'odo__sep';
+      if (kind === 'd') {
+        const strip = document.createElement('span');
+        strip.className = 'odo__strip';
+        strip.innerHTML = '0123456789'.split('').map((d) => `<span>${d}</span>`).join('');
+        s.append(strip);
+        slots.push({ el: s, strip, kind });
+      } else {
+        s.textContent = ',';
+        slots.push({ el: s, kind });
+      }
+      el.append(s);
+    }
+    // slot widths in em, measured from the real glyphs so the digits never clip
+    const fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+    const dw = slots[0].strip!.getBoundingClientRect().width / fs;
+    const cw = slots[2].el.scrollWidth / fs;
+    el.style.setProperty('--dw', `${(dw || 0.6).toFixed(3)}em`);
+    el.style.setProperty('--cw', `${(cw || 0.26).toFixed(3)}em`);
+    return (value: number, instant = false) => {
+      const digits = String(Math.round(value)).padStart(8, '0').split('').map(Number);
+      const first = digits.findIndex((d) => d > 0);
+      let di = 0;
+      slots.forEach((slot, i) => {
+        if (slot.kind === 'd') {
+          const k = di++;
+          const off = k < first;
+          slot.el.classList.toggle('is-off', off);
+          gsap.to(slot.strip!, { yPercent: -10 * digits[k], duration: instant ? 0 : 0.9 + (7 - k) * 0.06, ease: 'expo.out', overwrite: true });
+        } else {
+          // separator i===2 follows the millions, i===6 the thousands
+          slot.el.classList.toggle('is-off', i === 2 ? first > 1 : first > 4);
+        }
+      });
+    };
+  }
+
+  function setup(root: HTMLElement) {
+    const rows: Row[] = JSON.parse(root.querySelector('[data-rec-data]')!.textContent || '[]');
+    const n = rows.length;
+    const names = Array.from(root.querySelectorAll<HTMLElement>('.rn'));
+    const dots = Array.from(root.querySelectorAll<HTMLElement>('.rp__dot'));
+    const ticks = Array.from(root.querySelectorAll<HTMLElement>('.record__ticks i'));
+    const stepEl = root.querySelector<HTMLElement>('[data-rec-step]')!;
+    const diff = root.querySelector<HTMLElement>('[data-rec-diff]')!;
+    const side = root.querySelector<HTMLElement>('[data-rec-side]')!;
+    const figs = root.querySelector<HTMLElement>('[data-rec-figs]')!;
+    const summary = root.querySelector<HTMLElement>('[data-rec-summary]')!;
+    const tip = root.querySelector<HTMLElement>('[data-rec-tip]')!;
+
+    const setE = odometer(root.querySelector('[data-odo="e"]')!);
+    const setB = odometer(root.querySelector('[data-odo="b"]')!);
+
+    // Hover/focus readout on any dot that is on the plot.
+    dots.forEach((dot, i) => {
+      const show = () => {
+        if (!dot.classList.contains('is-on')) return;
+        tip.textContent = '';
+        const v = document.createElement('strong');
+        v.textContent = `${rows[i].s} ${rows[i].side}`;
+        const l = document.createElement('span');
+        l.textContent = names[i].querySelector('.rn__name')!.textContent || '';
+        tip.append(v, l);
+        tip.style.left = dot.style.left;
+        tip.hidden = false;
+      };
+      dot.addEventListener('pointerenter', show);
+      dot.addEventListener('pointerleave', () => { tip.hidden = true; });
+    });
+
+    let current = -1;
+    const go = (step: number, instant = false) => {
+      if (step === current) return;
+      const dir = step > current ? 1 : -1;
+      const prev = current;
+      current = step;
+      const isSummary = step >= n;
+      const row = rows[Math.min(step, n - 1)];
+      const dur = instant ? 0 : 1;
+
+      // project name: old one leaves in the scroll direction, new one arrives from the other side
+      names.forEach((el, i) => {
+        const parts = el.querySelectorAll('p > span');
+        if (i === step) {
+          gsap.fromTo(parts, { yPercent: 110 * dir }, { yPercent: 0, duration: 0.9 * dur, ease: 'expo.out', stagger: 0.06, overwrite: true });
+          el.classList.add('is-on');
+        } else if (i === prev) {
+          gsap.to(parts, { yPercent: -110 * dir, duration: 0.6 * dur, ease: 'expo.in', overwrite: true });
+          el.classList.remove('is-on');
+        } else {
+          gsap.set(parts, { yPercent: 110 });
+          el.classList.remove('is-on');
+        }
+      });
+
+      if (!isSummary) {
+        setE(row.e, instant);
+        setB(row.b, instant);
+        diff.textContent = row.s;
+        side.textContent = row.side;
+        stepEl.textContent = String(step + 1);
+      } else {
+        stepEl.textContent = String(n);
+      }
+      root.classList.toggle('is-summary', isSummary);
+      figs.classList.toggle('is-hidden', isSummary);
+      summary.classList.toggle('is-on', isSummary);
+      ticks.forEach((t, i) => t.classList.toggle('is-on', i <= step));
+
+      dots.forEach((dot, i) => {
+        const on = i <= step;
+        const wasOn = dot.classList.contains('is-on');
+        dot.classList.toggle('is-on', on);
+        dot.classList.toggle('is-current', i === step);
+        const mark = dot.querySelector('.rp__mark')!;
+        if (on && !wasOn && !instant) gsap.fromTo(mark, { y: -46, scale: 0.4 }, { y: 0, scale: 1, duration: 0.9, ease: 'bounce.out', transformOrigin: '50% 50%' });
+        if (!on) gsap.set(mark, { y: 0, scale: 1 });
+      });
+    };
+
+    gsap.set(root.querySelectorAll('.rn p > span'), { yPercent: 110 });
+    if (reduce) { go(n, true); root.classList.add('is-ready'); return; }
+    go(0, true);
+    root.classList.add('is-ready');
+
+    ready.then(() => {
+      const mm = gsap.matchMedia();
+      mm.add(PIN_QUERY, () => {
+        const steps = n + 1;
+        const st = ScrollTrigger.create({
+          trigger: root,
+          start: 'top top',
+          end: () => `+=${Math.round(innerHeight * 0.44 * steps)}`,
+          pin: '[data-record-stage]',
+          pinSpacing: true,
+          anticipatePin: 1,
+          onUpdate: (self) => go(Math.min(steps - 1, Math.floor(self.progress * steps * 0.999))),
+        });
+        return () => st.kill();
+      });
+    });
+  }
+</script>
+
+<style>
+  .record { position: relative; background: var(--vellum); }
+  .record__stage {
+    min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; gap: clamp(20px, 3.5vh, 44px);
+    padding: clamp(84px, 12vh, 124px) var(--edge) clamp(24px, 4.5vh, 52px);
+  }
+  .record__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 64px; align-items: end; }
+  .record__title { font-size: var(--step-4); max-width: 17ch; }
+  .record__aside { display: grid; gap: 22px; justify-items: start; }
+  .record__intro { color: var(--ink-2); max-width: 40ch; }
+  .record__index { display: flex; align-items: center; gap: 16px; font-size: .9375rem; color: var(--ink-2); }
+  .record__ticks { display: flex; gap: 4px; }
+  .record__ticks i { width: 22px; height: 3px; background: var(--linework-soft); transition: background .4s; }
+  .record__ticks i.is-on { background: var(--graphite); }
+  .record.is-summary .record__ticks i { background: var(--redline); }
+
+  /* body: name on the left, rolling figures on the right */
+  .record__body {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 64px; align-items: center;
+    border-top: var(--rule); padding-top: clamp(20px, 3.5vh, 40px);
+  }
+  .record__names { position: relative; display: grid; align-self: start; }
+  .rn { grid-area: 1 / 1; }
+  .rn p { overflow: hidden; padding-bottom: .08em; }
+  .rn p > span { display: inline-block; }
+  .record:not(.is-ready) .rn:not(:first-child) { visibility: hidden; }
+  .rn__name { font-size: var(--step-4); max-width: 14ch; }
+  .rn__meta { margin-top: 14px; color: var(--ink-2); }
+
+  .record__figs { display: grid; gap: clamp(4px, 1vh, 12px); transition: opacity .5s, transform .7s var(--ease-out); }
+  .record__figs.is-hidden { opacity: 0; transform: translateY(-16px); pointer-events: none; }
+  .rf { display: grid; grid-template-columns: 9.5rem 1fr; align-items: baseline; gap: 16px; border-bottom: var(--rule-soft); padding-bottom: clamp(4px, 1vh, 10px); }
+  .rf dt { color: var(--ink-2); font-size: .9375rem; }
+  .rf dd { font-size: clamp(2.2rem, 1rem + 4.2vw, 5.4rem); font-weight: 640; line-height: 1.05; letter-spacing: -0.02em; font-stretch: 88%; justify-self: end; }
+  .rf--diff { border-bottom: 0; }
+  .rf--diff dd { display: flex; align-items: baseline; gap: 14px; }
+  .rf__pct { color: var(--redline); font-variant-numeric: tabular-nums; }
+  .rf__side { font-size: 1rem; font-weight: 500; letter-spacing: 0; color: var(--ink-2); font-stretch: 100%; }
+
+  /* odometer */
+  .odo { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums lining-nums; }
+  .odo :global(.odo__cur) { margin-right: .04em; }
+  .odo :global(.odo__slot) { display: inline-block; height: 1.05em; overflow: hidden; width: var(--dw, .6em); transition: width .7s var(--ease-out), opacity .45s; }
+  .odo :global(.odo__strip) { display: flex; flex-direction: column; text-align: center; }
+  .odo :global(.odo__strip > span) { height: 1.05em; line-height: 1.05; }
+  .odo :global(.odo__sep) { display: inline-block; width: var(--cw, .26em); overflow: hidden; transition: width .7s var(--ease-out), opacity .45s; }
+  .odo :global(.is-off) { width: 0; opacity: 0; }
+
+  .record__summary { grid-column: 2; grid-row: 1; justify-self: end; text-align: right; opacity: 0; transform: translateY(20px); transition: opacity .5s, transform .8s var(--ease-out); pointer-events: none; }
+  .record__summary.is-on { opacity: 1; transform: none; }
+  .record__figs { grid-column: 2; grid-row: 1; }
+  .rs__label { color: var(--ink-2); margin-left: auto; margin-bottom: .6em; }
+  .rs__value { padding-right: .5em; font-size: clamp(4rem, 2rem + 8vw, 10rem); font-weight: 700; font-stretch: 90%; line-height: 1; letter-spacing: -0.03em; color: var(--redline); margin-top: 8px; }
+  :global(#record.is-summary .rs__ring .redline__mark path) { stroke-dashoffset: 0; transition-delay: .35s; }
+
+  /* plot */
+  .record__plot { position: relative; }
+  .rp__area { position: relative; height: clamp(92px, 14vh, 140px); }
+  .rp__grid { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .rp__band { fill: var(--csg-slate); opacity: .12; }
+  .rp__axis, .rp__tick { stroke: var(--linework); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .rp__tick--zero { stroke: var(--graphite); }
+  .rp__dot {
+    position: absolute; bottom: 20%; width: 28px; height: 56px; margin-left: -14px;
+    opacity: 0; transition: opacity .3s; cursor: default;
+  }
+  .rp__dot.is-on { opacity: 1; }
+  .rp__stem { position: absolute; left: 50%; bottom: 0; width: 1px; height: 36px; background: var(--linework); }
+  .rp__mark {
+    position: absolute; left: 50%; bottom: 36px; width: 12px; height: 12px; margin: 0 0 -6px -6px; border-radius: 50%;
+    background: var(--graphite); box-shadow: 0 0 0 2px var(--vellum); transition: background .3s;
+  }
+  .rp__value {
+    position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); white-space: nowrap;
+    font-size: .9375rem; font-weight: 600; color: var(--graphite); opacity: 0; transition: opacity .3s;
+  }
+  .rp__dot.is-current .rp__mark { background: var(--redline); width: 16px; height: 16px; margin: 0 0 -8px -8px; }
+  .rp__dot.is-current .rp__stem { background: var(--redline); }
+  .rp__dot.is-current .rp__value { opacity: 1; }
+  .record.is-summary .rp__mark { background: var(--redline); }
+  .rp__labels { position: relative; height: 24px; font-size: .875rem; color: var(--ink-2); }
+  .rp__labels span { position: absolute; top: 4px; transform: translateX(-50%); }
+  .rp__ends { display: flex; justify-content: space-between; margin-top: 6px; font-size: .875rem; color: var(--ink-2); }
+  .rp__band-label { color: var(--csg-slate); }
+  .rp__tip {
+    position: absolute; bottom: calc(100% - 34px); transform: translateX(-50%); z-index: 2; pointer-events: none;
+    display: grid; gap: 2px; padding: 8px 12px; background: var(--graphite); color: var(--sheet); font-size: .875rem; white-space: nowrap;
+  }
+  .rp__tip :global(strong) { font-weight: 650; }
+  .rp__tip :global(span) { color: var(--on-dark-2); }
+
+  /* cards (narrow screens) */
+  .record__cards { display: none; }
+
+  /* table on demand */
+  .record__table { padding-bottom: var(--section); }
+  .record__table summary {
+    display: inline-flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; font-weight: 600; list-style: none;
+  }
+  .record__table summary::-webkit-details-marker { display: none; }
+  .record__table summary::before { content: ""; width: 10px; height: 10px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(-45deg); transition: transform .3s; }
+  .record__table[open] summary::before { transform: rotate(45deg); }
+  .record__table table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 1rem; }
+  .record__table caption { text-align: left; color: var(--ink-2); font-size: .9375rem; padding-bottom: 12px; caption-side: bottom; padding-top: 12px; }
+  .record__table th, .record__table td { text-align: left; padding: 12px 16px 12px 0; border-bottom: var(--rule-soft); font-weight: 400; }
+  .record__table thead th { color: var(--ink-2); font-size: .875rem; border-bottom: var(--rule); }
+  .record__table tbody th { font-weight: 600; }
+  .record__table .num { text-align: right; }
+  .t-detail { font-weight: 400; color: var(--ink-2); }
+  .t-side { color: var(--ink-2); }
+
+  @media not all and (min-width: 768px) and (min-height: 560px) {
+    .record__stage { min-height: 0; grid-template-rows: auto; padding-bottom: 32px; }
+    .record__body, .record__plot { display: none; }
+    .record__head { grid-template-columns: 1fr; }
+    .record__index { display: none; }
+    .record__cards { display: grid; gap: 14px; padding: 0 var(--edge) 32px; }
+    .rc { background: var(--sheet); padding: 22px 20px 18px; border-top: 2px solid var(--graphite); }
+    .rc__name { font-size: 1.3rem; font-weight: 650; font-stretch: 110%; line-height: 1.15; }
+    .rc__meta { color: var(--ink-2); font-size: .9375rem; margin-top: 4px; }
+    .rc__plot { position: relative; height: 22px; margin: 16px 0 12px; border-bottom: 1px solid var(--linework); background: linear-gradient(90deg, transparent 10%, rgb(62 92 138 / .08) 10%, rgb(62 92 138 / .08) 90%, transparent 90%); }
+    .rc__zero { position: absolute; left: 50%; top: 2px; bottom: -4px; width: 1px; background: var(--graphite); }
+    .rc__dot { position: absolute; bottom: -7px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--redline); box-shadow: 0 0 0 2px var(--sheet); }
+    .rc__figs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+    .rc__figs div:last-child { grid-column: 1 / -1; }
+    .rc__figs dt { font-size: .8125rem; color: var(--ink-2); }
+    .rc__figs dd { font-size: 1.125rem; font-weight: 600; }
+    .rc__diff { color: var(--redline); font-size: 1.5rem !important; }
+    .rc__diff span { color: var(--ink-2); font-size: .9375rem; font-weight: 400; }
+    .record__table { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rn p > span { transform: none; }
+    .rn:not(.is-on) { visibility: hidden; }
+  }
+</style>
