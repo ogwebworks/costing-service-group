@@ -47,6 +47,8 @@ An estimator's world is drawing sets, quantity takeoffs, dimension strings, titl
 
 **The one memorable thing:** CSG's real project photos are *annotated like a takeoff*. Thin dimension lines with tick-mark ends run across each photo, measuring the building ("200,000 SF", "$15.5M est."), and a hand-drawn red-pencil ellipse circles the variance figure. Everything else on the page stays quiet and disciplined so that this device carries the personality.
 
+v2 adds a motion layer on top of this device (§2 Motion, §8): the same vocabulary, now drawn, scanned and measured as you scroll.
+
 Supporting device: the **drawing title block**, the boxed table in the bottom-right corner of every architectural sheet (Project / Client / Location / Sheet). It is used wherever we present structured facts: project cards, the footer and the stats band. This is structure that carries real information, not decoration.
 
 ---
@@ -81,11 +83,13 @@ Check contrast for every text pairing (WCAG AA minimum). `--redline` on `--vellu
 - No drop shadows. Depth comes from 1px `--linework` rules and the `--sheet` / `--vellum` tonal step.
 - Layout grid: 12 columns, 1320px max, 24px gutters. Content is **left-aligned** throughout. Center alignment only appears inside dimension-line labels.
 
-### Motion
-- **One orchestrated moment:** on first load the hero's dimension lines draw from tick to tick (stroke-dashoffset, about 900ms, staggered 120ms), the estimate and bid figures settle in, then the red ellipse is drawn around the variance (about 600ms). That is the only autonomous animation on the page.
-- After that, motion only responds to the user: the ledger row they hover or focus highlights its photo, and opening a project expands its title block.
-- `prefers-reduced-motion: reduce` → render the final state immediately with no drawing.
-- **No** fade-up-on-scroll for every section, **no** count-up counters, **no** sliders or carousels, **no** parallax.
+### Motion (v2, 29 Nov 2026: this replaces the original restraint rules)
+The first build followed a "one quiet animation" rule and the client rejected it as flat: *"no motion, no scroll effects, no zoom."* Version 2 is a full motion build, but every effect still comes from the estimator's world (drawings, scans, measurements, red pencil), so it reads as this firm and not as a template. See §8 for the system and the hooks.
+
+- **Signature moment, the hero:** CSG's Atlanta footage is rendered through a WebGL edge filter as a live line drawing on a CAD grid. Scrolling runs a red scan line across it that turns the drawing back into the real city, while a dimension string under it measures the built part and counts up to 8,000+ projects.
+- **Scroll storytelling:** the estimate-vs-bid record is pinned and steps through all eight projects with rolling figures and a dot plot that fills in; the four-step process is pinned with width-axis verbs and photo wipes; projects scroll sideways.
+- **Supporting motion:** masked line reveals that also animate the font's width axis, photos that open from a small frame or settle from a zoom, scroll-linked marquee, counters on real figures, dimension strings that draw as they enter, magnetic buttons, a CAD crosshair cursor with page coordinates, a first-visit intro, page transitions.
+- **Always:** `prefers-reduced-motion: reduce` gets the final state with nothing moving (the hero becomes a still half-drawing, half-photo frame). Anything that moves on its own for more than 5 seconds can be paused (the hero video has a pause button; the marquee only moves with scroll). Text that is dimmed as part of an effect still meets 3:1.
 
 ---
 
@@ -154,13 +158,13 @@ Hero video becomes the still poster (save data). Headline, then the title block 
 | First instinct | Why it's generic | What it became |
 |---|---|---|
 | Navy + bright orange "construction" accent | Every contractor template | CSG's own slate blue plus a red used *only* as estimator's pencil markup |
-| Big stat counters (41 years, 100%, 8000+) animating from 0 | Exactly what the current site and every template does | One static drawing title block with the facts set in tabular figures |
+| Big stat counters (41 years, 100%, 8000+) animating from 0 | Exactly what the current site and every template does | v2: counters stay, but only on real figures, and each one is measured by a dimension string that draws as it counts |
 | Hero = skyline video + centered slogan | That *is* the current site | Left-aligned claim + a live title block showing a real estimate against a real bid, video demoted to backdrop |
 | Uniform 3-up rounded project cards with shadows | The SaaS card kit | Asymmetric sheet set, square corners, title blocks, dimension-line annotations |
 | Testimonial slider | Template chrome | One quote, set large, with a red-pencil underline; the rest live on About |
 | Warm cream background + serif display | Current AI-design cliché | Cool vellum + expanded grotesk from one variable family |
 
-If you catch yourself adding an eyebrow label, a `→` on every link, middle-dot meta strings, a monospace data font, or fade-up-on-scroll, take it out.
+If you catch yourself adding an eyebrow label, a `→` on every link, middle-dot meta strings or a monospace data font, take it out. (v2 lifted the ban on scroll reveals, counters and parallax; see §2 Motion.)
 
 ---
 
@@ -195,3 +199,29 @@ If you catch yourself adding an eyebrow label, a `→` on every link, middle-dot
 4. Build Home, take desktop (1440) and mobile (390) screenshots, and critique them against Sections 1–4 using the `site-qa` skill. Fix, then move on.
 5. Build the remaining pages, then run the full `site-qa` checklist and write the results to `docs/QA.md`.
 6. Before finishing, apply Chanel's rule: remove one accessory from every page.
+
+---
+
+## 8. Motion system (v2)
+
+**Libraries:** GSAP 3 (ScrollTrigger, SplitText, Flip; all free in the npm package) and Lenis for smooth scrolling, synced through `gsap.ticker`. WebGL is plain (no three.js): one fragment shader in `src/scripts/hero-gl.ts`.
+
+**Engine:** `src/scripts/motion.ts`, loaded once per page by `Base.astro`. Sections set up their own ScrollTriggers inside `ready.then(...)` (fonts loaded), top to bottom, so pin spacing is right; generic hooks and the header theme come after.
+
+| Hook | Effect |
+|---|---|
+| `data-reveal="lines"` / `"stretch"` | Masked lines slide up; `stretch` also widens the width axis from 66 to 125. `data-reveal-on="intro"` waits for the intro. Split lazily as elements approach. |
+| `data-fade` (+ `data-fade-delay`) | Fade and rise on entry |
+| `data-zoom="1.25"` | The child image settles from that scale to 1 while scrolling |
+| `data-open` | The frame opens from a small inset to full size |
+| `data-speed="0.1"` | Parallax drift |
+| `data-draw` / `.drawable` | Dimension strings draw on entry (or when a script adds `.is-drawn`) |
+| `data-count` + `data-suffix` | Count-up of a real figure |
+| `data-magnetic`, `data-cursor="Label"` | Button leans to the pointer; the cursor shows a label |
+| `data-header-theme="dark"` | Header turns light over that section |
+
+**Pinned sections** only pin when `PIN_QUERY` matches (`min-width: 768px` and `min-height: 560px`); below that they become plain lists, cards or swipeable rows.
+
+**Hero fallbacks:** no WebGL → the plain video; software rendering (no GPU), phones, `Save-Data` → the still poster through the same filter; reduced motion → one still frame at 50%. The hero has its own pin spacer in the markup so ScrollTrigger never moves it in the DOM (keeps LCP stable).
+
+**Budgets we hold:** about 70 KB of gzipped JS on the home page, Lighthouse desktop ≥ 95 and mobile ≥ 85 for performance (the motion costs a few points on throttled phones), 100 for accessibility, CLS 0.

@@ -99,6 +99,9 @@ export class HeroGL {
   private ro: ResizeObserver;
   private io: IntersectionObserver;
   private source!: Source;
+  /** True on software rendering (no GPU): callers should avoid animating video through it. */
+  software = false;
+  private lastDrawn = -1;
 
   constructor(private canvas: HTMLCanvasElement, source: Source) {
     const gl = canvas.getContext('webgl', {
@@ -106,6 +109,9 @@ export class HeroGL {
     });
     if (!gl) throw new Error('WebGL unavailable');
     this.gl = gl;
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+    this.software = /swiftshader|llvmpipe|software|basic render/i.test(renderer);
 
     const compile = (type: number, src: string) => {
       const s = gl.createShader(type)!;
@@ -162,9 +168,11 @@ export class HeroGL {
         const onFrame = () => {
           if (this.source !== v) return;
           this.dirty = true;
+          if (this.running && this.visible) this.draw();
           v.requestVideoFrameCallback!(onFrame);
         };
         v.requestVideoFrameCallback(onFrame);
+        this.frameDriven = true;
       } else {
         this.everyFrame = true;
       }
@@ -175,11 +183,13 @@ export class HeroGL {
     this.draw();
   }
 
+  private frameDriven = false;
+
   private resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const w = Math.max(1, Math.round(this.canvas.clientWidth * dpr));
     const h = Math.max(1, Math.round(this.canvas.clientHeight * dpr));
-    const scale = Math.min(1, 2400 / w);
+    const scale = Math.min(1, 1920 / w);
     this.canvas.width = Math.round(w * scale);
     this.canvas.height = Math.round(h * scale);
     this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -209,18 +219,25 @@ export class HeroGL {
     if (this.dirty || this.everyFrame) this.upload();
     this.gl.uniform1f(this.u.prog, this.prog);
     this.gl.drawArrays(this.gl.TRIANGLES, 0, 3);
+    this.lastDrawn = this.prog;
   }
 
+  /** Fallback when requestVideoFrameCallback is missing: redraw at about 30 fps. */
   private loop = () => {
     cancelAnimationFrame(this.raf);
-    if (!this.running || !this.visible) return;
-    this.draw();
-    this.raf = requestAnimationFrame(this.loop);
+    if (!this.running || !this.visible || this.frameDriven) return;
+    let t = 0;
+    const tick = (now: number) => {
+      if (!this.running || !this.visible) return;
+      if (now - t > 32) { t = now; this.draw(); }
+      this.raf = requestAnimationFrame(tick);
+    };
+    this.raf = requestAnimationFrame(tick);
   };
 
   setProgress(p: number) {
     this.prog = Math.min(1, Math.max(0, p));
-    if (!this.running) this.draw();
+    if (this.prog !== this.lastDrawn) this.draw();
   }
 
   /** Redraw every frame (while the video plays). */

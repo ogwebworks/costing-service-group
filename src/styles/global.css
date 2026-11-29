@@ -31,7 +31,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 ::selection { background: var(--csg-slate); color: var(--sheet); }
 
 :focus-visible { outline: 2px solid var(--csg-slate); outline-offset: 3px; }
-.on-dark :focus-visible { outline-color: var(--csg-slate-light); }
+.on-dark :focus-visible, .site-header.is-on-dark :focus-visible { outline-color: var(--csg-slate-light); }
 
 /* ---------- Type roles ---------- */
 .display, .heading { --wdth: 125; }

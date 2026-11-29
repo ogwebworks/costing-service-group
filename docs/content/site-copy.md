@@ -14,6 +14,17 @@ Captured 2026-11-29 from the live site (Home, About, Services, Projects, Contact
 - Equal opportunity employer
 - Offers a downloadable brochure (link to be supplied by CSG)
 
+## From the CSG brochure (public/media/doc/csg-brochure.pdf)
+Captured 2026-11-29. Used on the home, services and about pages.
+- Tagline: "If you can build it, we can estimate it."
+- Two senior estimators review every estimate before it is presented to the client.
+- No appointment needed: "call us anytime" (during office hours).
+- Reports come in CSG's "Expanded Component" format, or in any format a project requires.
+- An impartial third party: CSG doesn't design or build.
+- Staff hold industry-specific degrees and have worked as contractors, construction managers, engineers and architects.
+- Reach: 8,000+ projects and 750 clients across the 50 states, plus Europe, Central and South America, Africa and Asia.
+- Sector photo captions: Stadiums/Recreation: Cardinal Stadium (the stadium photo shows Louisville). Government: MLK Federal Building. Higher education: Auburn University. Healthcare: Grady Hospital. Transportation: MARTA. Research labs: Georgia Tech. Aviation: Atlanta airport. Corporate: Delta Air Lines (the site's corporate photo shows Porsche Cars North America).
+
 ## Contact
 - Atlanta office: 1270 W. Peachtree Street NW, Suite 3, Atlanta, GA 30309
 - Phone: 404.815.9555

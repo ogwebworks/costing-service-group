@@ -22,7 +22,7 @@ A concept redesign of costingservicesgroup.com (Costing Services Group, Inc., At
 
 ## Rules
 - Stack: Astro (static) + TypeScript + plain CSS custom properties. No Tailwind, no UI kits, no jQuery, no slider libraries.
-- One signature device (annotated photos + redline). Don't add competing effects.
+- One vocabulary: drawings, dimension strings, scans and the red pencil. v2 (Nov 2026) is a full motion build at the client's request: GSAP (ScrollTrigger, SplitText, Flip) + Lenis + one WebGL shader. Use the `data-*` hooks in `src/scripts/motion.ts`; every new effect must come from that vocabulary and respect reduced motion.
 - `--redline` is only for pencil markup and variance figures.
 - Keep `<meta name="robots" content="noindex">` until CSG approves the site. The photos, video and copy belong to CSG (the hero video is stock footage they licensed), so don't deploy to a public domain or present this as CSG's official site without their permission.
 - Images live in `public/media/<group>/<file>` and are referenced with `media('<file>')` / `mediaEntry('<file>')` from `src/lib/media.ts`, which also gives width and height. Add new images to the manifest; never hot-link CSG's server.

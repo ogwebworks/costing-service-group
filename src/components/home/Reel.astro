@@ -44,10 +44,10 @@ const total = all.length;
               <div class="rcard__photo photo">
                 <img src={c.photo.src} srcset={c.photo.srcset} sizes="(min-width: 768px) 30vw, 80vw" width={c.photo.width} height={c.photo.height} alt={c.imageAlt} loading="lazy" decoding="async" data-reel-img />
               </div>
-              <div class="rcard__dim drawable"><DimensionLine label={c.size} knock="var(--sheet)" /></div>
               <h3 class="rcard__name">{c.name}</h3>
               <p class="rcard__meta">{c.location}<span class="rcard__sep" aria-hidden="true"></span>{c.client}</p>
               <p class="rcard__value"><span class="rcard__amount">{c.value}</span> estimated value</p>
+              <div class="rcard__dim drawable"><DimensionLine label={c.size} knock="var(--sheet)" /></div>
             </a>
           </li>
         ))}
@@ -104,8 +104,21 @@ const total = all.length;
       const dims = gsap.utils.toArray<HTMLElement>('.rcard__dim', root).map((d) =>
         ScrollTrigger.create({ trigger: d, containerAnimation: move, start: 'left 88%', once: true, onEnter: () => d.classList.add('is-drawn') }),
       );
+      // Keyboard: scroll the page so a focused card slides into view.
+      const onFocus = (e: FocusEvent) => {
+        const st = move.scrollTrigger;
+        const item = (e.target as Element).closest<HTMLElement>('.rcard, .reel__end, .reel__intro');
+        if (!st || !item) return;
+        // offsetLeft is measured from the stage and ignores the track's transform
+        const x = gsap.utils.clamp(0, distance(), item.offsetLeft - innerWidth * 0.3);
+        const y = st.start + (x / Math.max(1, distance())) * (st.end - st.start);
+        if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true, force: true });
+        else window.scrollTo(0, y);
+      };
+      track.addEventListener('focusin', onFocus);
       return () => {
         root.classList.remove('is-pinned');
+        track.removeEventListener('focusin', onFocus);
         drifts.forEach((t) => t.scrollTrigger?.kill());
         dims.forEach((t) => t.kill());
       };
@@ -130,14 +143,16 @@ const total = all.length;
 
   /* Reel */
   .reel { background: var(--sheet); }
-  .reel__stage { position: relative; padding-block: clamp(24px, 4vw, 48px) var(--section); overflow: hidden; }
+  .reel__stage { position: relative; padding-block: clamp(24px, 4vw, 48px) var(--section); overflow-x: clip; }
   .reel__track { display: flex; align-items: stretch; gap: clamp(20px, 2.4vw, 40px); padding-inline: var(--edge); }
   .reel__intro { flex: 0 0 auto; width: min(34rem, 86vw); display: flex; flex-direction: column; justify-content: flex-end; gap: 24px; padding-bottom: 8px; }
   .reel__title { font-size: var(--step-6); }
   .reel__lede { color: var(--ink-2); max-width: 32ch; }
   .reel__list { display: flex; gap: clamp(20px, 2.4vw, 40px); }
   .rcard { flex: 0 0 auto; width: clamp(16rem, 27vw, 26rem); }
-  .rcard__link { display: block; text-decoration: none; }
+  .rcard__link { display: flex; flex-direction: column; text-decoration: none; }
+  /* read order: name first; visual order: the size is measured right under the photo */
+  .rcard__photo { order: 0; } .rcard__dim { order: 1; } .rcard__name { order: 2; } .rcard__meta { order: 3; } .rcard__value { order: 4; }
   .rcard__photo { aspect-ratio: 4 / 5; }
   .rcard__photo img { transition: filter .6s; }
   .rcard__link:hover .rcard__photo img { filter: saturate(1.15) contrast(1.05); }

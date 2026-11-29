@@ -46,3 +46,36 @@
 
 **Still to do**
 - Serve web-sized AVIF/WebP versions: the sector photos are 0.5–1.4 MB originals and the hero video is 7.8 MB.
+
+## 2026-11-29: v2, the motion rebuild (all pages)
+
+Client feedback on v1: "very low quality… no uniqueness or freshness… no motion, scroll effects or zoom." v2 rebuilds every page on a GSAP + Lenis motion system with a WebGL hero (see `docs/BUILD_PROMPT.md` §2 Motion and §8).
+
+**Pages:** home, projects index, 27 project pages, services, about, contact, 404 (33 pages built).
+
+**Looked at**
+- Every page at 390×844 and 1440×900; home also at 768×1024 and with reduced motion. Every pinned stage stepped through screen by screen.
+- Fixed from the screenshots: hero statement hidden by a CSS/GSAP transform clash; tooltip and pause button showing despite `hidden` (`[hidden]` now wins); cursor crosshair visible at 0,0 before the first mouse move; footer wordmark wider than the page (now sized to fit); record figures and process verbs overflowing their columns at 768px (container-query sizing; labels stack); process stage not vertically centred; long hero statement breaking badly on phones (separate phone line breaks); dimension extension lines showing before they draw (specificity).
+
+**Accessibility**
+- axe-core 4 (WCAG 2.0/2.1/2.2 A and AA + best practice): 0 violations on all 7 page types, with motion on and with reduced motion, at 1440 and 390.
+- Fixed: inactive process verbs were 1.84:1 and About regions 2.2:1 before widening; both now ≥ 3:1 for large text.
+- Keyboard: home has 42 tab stops in reading order; focus ring visible on dark sections and on the header over them; a focused card in the sideways reel scrolls into view (the stage uses `overflow: clip`, so focus can't scroll it sideways); reel cards read name first, then place, value and size.
+- The hero video has a pause button (WCAG 2.2.2) and pauses itself off-screen; the marquee moves only with scroll.
+
+**Performance** (Lighthouse 12, local preview, simulated throttling)
+- Home desktop: performance 97, accessibility 100, best practices 100, SEO 66. CLS 0, TBT 80 ms, LCP 0.8 s.
+- Home mobile: 85–87 / 100 / 100 / 66. LCP 2.9 s, TBT 280–390 ms. Projects mobile 89, services mobile 94.
+- SEO is 66 only because of the required `noindex` (the single failing audit is "is-crawlable").
+- Fixes from this pass: the WebGL filter now redraws once per video frame instead of every animation frame; on software rendering (no GPU, as in Lighthouse) it keeps the still drawing instead of filtering video (TBT 17.5 s → 0.08 s); the hero has its own pin spacer, so pinning never moves it in the DOM; the main font is preloaded; CSS is inlined; text is split lazily as it nears the screen; the first-visit intro is shorter (about 1.7 s); the first three project photos load eagerly.
+- Home JS is about 70 KB gzipped (GSAP 27 KB, engine with Lenis and SplitText 28 KB, sections 10 KB).
+
+**Content**
+- 1,313 internal links and sources in the build, 0 broken.
+- All figures come from `site-copy.md` (now with the brochure facts) and the JSON data; years computed from 1979; the median shown (0.6%) is computed from the eight rows.
+- The six projects whose figures duplicate another project on CSG's site show "To be confirmed" instead of the figures.
+- Grady photo credit on its project page. `noindex` on every page; the footer still says this is a concept.
+
+**Known limits**
+- The contact form has no backend: it opens the visitor's email app with the details filled in (the form says so).
+- Mobile performance stays below 95: the price of the motion on throttled phones.

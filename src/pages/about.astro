@@ -142,7 +142,7 @@ const stories = [
   if (!reduce) ready.then(() => {
     // Each region widens on the width axis as it crosses the middle of the screen.
     gsap.utils.toArray<HTMLElement>('[data-reach-item]').forEach((el) => {
-      gsap.fromTo(el, { '--wdth': 62, opacity: 0.25 }, {
+      gsap.fromTo(el, { '--wdth': 62, opacity: 0.42 }, {
         '--wdth': 125, opacity: 1, ease: 'none',
         scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 45%', scrub: 0.4 },
       });

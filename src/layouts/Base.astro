@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { firm } from '../data/site';
 import { media } from '../lib/media';
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 
 interface Props { title: string; description: string; ogImage?: string }
 const { title, description, ogImage = media('atlanta-aerial-cityscape.jpg') } = Astro.props;
@@ -35,6 +36,7 @@ const jsonLd = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#141B20" />
+    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" sizes="32x32" href={media('favicon.png')} />
     <link rel="icon" type="image/png" sizes="64x64" href={media('favicon-retina.png')} />
     <link rel="apple-touch-icon" href={media('favicon-ipad-retina.png')} />

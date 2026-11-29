@@ -69,6 +69,13 @@ function smoothScroll() {
 function reveals() {
   gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
     if (reduce) { el.classList.add('is-split'); return; }
+    // Split only when the element comes near the screen: less work while the page loads.
+    if (el.dataset.revealOn === 'intro') { reveal(el); return; }
+    ScrollTrigger.create({ trigger: el, start: 'top 115%', once: true, onEnter: () => reveal(el) });
+  });
+}
+
+function reveal(el: HTMLElement) {
     const stretch = el.dataset.reveal === 'stretch';
     const onIntro = el.dataset.revealOn === 'intro';
     SplitText.create(el, {
@@ -93,7 +100,6 @@ function reveals() {
         return gsap.from(self.lines, { ...vars, scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
       },
     });
-  });
 }
 
 function fades() {
@@ -246,7 +252,7 @@ async function intro() {
     finishIntro();
     return;
   }
-  await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 900))]);
+  await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 600))]);
   const count = el.querySelector<HTMLElement>('.intro__count')!;
   const obj = { v: 0 };
   const tl = gsap.timeline({
@@ -255,13 +261,13 @@ async function intro() {
       try { sessionStorage.setItem('csg-intro', '1'); } catch { /* private mode */ }
     },
   });
-  tl.to(el.querySelectorAll('.intro__line--t, .intro__line--b'), { scaleX: 1, duration: 1, ease: 'expo.inOut' })
-    .to(el.querySelectorAll('.intro__line--l, .intro__line--r'), { scaleY: 1, duration: 1, ease: 'expo.inOut' }, 0.12)
-    .from(el.querySelectorAll('.intro__corner'), { opacity: 0, duration: 0.5 }, 0.4)
-    .to(obj, { v: 100, duration: 1.35, ease: 'power2.inOut', onUpdate: () => { count.textContent = String(Math.round(obj.v)).padStart(3, '0'); } }, 0)
-    .to(el.querySelector('.intro__mark'), { autoAlpha: 0, y: -16, duration: 0.35, ease: 'power2.in' }, '>-0.05')
-    .add(finishIntro, '<0.15')
-    .to(el, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1, ease: 'expo.inOut' }, '<');
+  tl.to(el.querySelectorAll('.intro__line--t, .intro__line--b'), { scaleX: 1, duration: 0.8, ease: 'expo.inOut' })
+    .to(el.querySelectorAll('.intro__line--l, .intro__line--r'), { scaleY: 1, duration: 0.8, ease: 'expo.inOut' }, 0.1)
+    .from(el.querySelectorAll('.intro__corner'), { opacity: 0, duration: 0.4 }, 0.3)
+    .to(obj, { v: 100, duration: 1, ease: 'power2.inOut', onUpdate: () => { count.textContent = String(Math.round(obj.v)).padStart(3, '0'); } }, 0)
+    .to(el.querySelector('.intro__mark'), { autoAlpha: 0, y: -16, duration: 0.3, ease: 'power2.in' }, '>-0.05')
+    .add(finishIntro, '<0.1')
+    .to(el, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.85, ease: 'expo.inOut' }, '<');
 }
 
 export function initMotion() {
@@ -282,5 +288,5 @@ export function initMotion() {
     headerTheme();
     ScrollTrigger.refresh();
   });
-  addEventListener('load', () => ScrollTrigger.refresh());
+  // (ScrollTrigger already refreshes on window load by itself.)
 }

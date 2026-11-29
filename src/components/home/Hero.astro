@@ -10,7 +10,9 @@ import { img, media } from '../../lib/media';
 const poster = img('atlanta-aerial-cityscape.jpg', { maxWidth: 1600 });
 const years = new Date().getFullYear() - firm.founded;
 ---
-<section class="hero" data-hero data-header-theme="dark" aria-labelledby="hero-title">
+<!-- Our own pin spacer, so ScrollTrigger never has to move the hero in the DOM (keeps LCP stable). -->
+<div class="hero-spacer" data-hero-spacer>
+<section class="hero on-dark" data-hero data-header-theme="dark" aria-labelledby="hero-title">
   <div class="hero__frame" data-hero-frame>
     <img
       class="hero__poster" data-hero-poster src={poster.src} srcset={poster.srcset} sizes="100vw"
@@ -72,6 +74,7 @@ const years = new Date().getFullYear() - firm.founded;
 
   <p class="hero__cue" aria-hidden="true"><i></i>Scroll to see it built</p>
 </section>
+</div>
 
 <script>
   import { gsap, reduce, ready, introDone, PIN_QUERY } from '../../scripts/motion';
@@ -92,12 +95,16 @@ const years = new Date().getFullYear() - firm.founded;
     const years = q<HTMLElement>('[data-hero-years]');
     const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
     const phone = matchMedia('(max-width: 767px)').matches;
-    const useVideo = !reduce && !phone && !nav.connection?.saveData;
+    const wantVideo = !reduce && !phone && !nav.connection?.saveData;
 
     let gl: HeroGL | null = null;
+    let useVideo = wantVideo;
     try {
-      gl = new HeroGL(canvas, useVideo ? video : poster);
+      gl = new HeroGL(canvas, poster);
       root.classList.add('has-gl');
+      // Without a GPU the per-frame filter is too heavy: keep the still drawing.
+      if (gl.software) useVideo = false;
+      if (useVideo) gl.setSource(video);
     } catch {
       root.classList.add('no-gl');
     }
@@ -182,6 +189,7 @@ const years = new Date().getFullYear() - firm.founded;
             start: 'top top',
             end: wide ? '+=175%' : '+=120%',
             pin: true,
+            pinSpacer: '[data-hero-spacer]',
             scrub: 0.6,
             anticipatePin: 1,
             invalidateOnRefresh: true,

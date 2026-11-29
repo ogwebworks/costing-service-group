@@ -335,11 +335,15 @@ const data = JSON.stringify(rows.map((r) => ({ e: r.estimate, b: r.bid, s: r.sho
   .rn__name { font-size: var(--step-4); max-width: 14ch; }
   .rn__meta { margin-top: 14px; color: var(--ink-2); }
 
-  .record__figs { display: grid; gap: clamp(4px, 1vh, 12px); transition: opacity .5s, transform .7s var(--ease-out); }
+  .record__figs { display: grid; gap: clamp(4px, 1vh, 12px); transition: opacity .5s, transform .7s var(--ease-out); container-type: inline-size; }
   .record__figs.is-hidden { opacity: 0; transform: translateY(-16px); pointer-events: none; }
   .rf { display: grid; grid-template-columns: 9.5rem 1fr; align-items: baseline; gap: 16px; border-bottom: var(--rule-soft); padding-bottom: clamp(4px, 1vh, 10px); }
   .rf dt { color: var(--ink-2); font-size: .9375rem; }
-  .rf dd { font-size: clamp(2.2rem, 1rem + 4.2vw, 5.4rem); font-weight: 640; line-height: 1.05; letter-spacing: -0.02em; font-stretch: 88%; justify-self: end; }
+  .rf dd { font-size: clamp(1.8rem, 13cqi - 1.4rem, 5.4rem); font-weight: 640; line-height: 1.05; letter-spacing: -0.02em; font-stretch: 88%; justify-self: end; }
+  @container (max-width: 560px) {
+    .rf { grid-template-columns: 1fr; gap: 2px; }
+    .rf dd { justify-self: start; font-size: min(13.5cqi, 5.4rem); }
+  }
   .rf--diff { border-bottom: 0; }
   .rf--diff dd { display: flex; align-items: baseline; gap: 14px; }
   .rf__pct { color: var(--redline); font-variant-numeric: tabular-nums; }

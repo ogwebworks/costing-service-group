@@ -11,23 +11,25 @@ Run this after each page is built and before declaring anything done. Record res
 1. `npm run build && npm run preview`
 2. Screenshot every page at **390×844, 768×1024 and 1440×900** (Playwright: `npx playwright screenshot --viewport-size=1440,900 http://localhost:4321/ docs/shots/home-1440.png`, or a small script looping over pages).
 3. Open each screenshot and critique it against `docs/BUILD_PROMPT.md` §1–4 and the `csg-design-system` "Never" list:
-   - Is the annotated-photo / redline device clearly the one memorable thing? Is anything else competing with it?
-   - Does any section read like a template (card grid, centered slogan, eyebrow label, counters)?
+   - Is the hero scan (drawing → city) clearly the first memorable moment, and does every other effect come from the estimator's vocabulary (draw, scan, measure, mark up)?
+   - Does any section read like a template (identical card grid, centered slogan, eyebrow label, effect for its own sake)?
+   - Scroll through every pinned section at 1440×900, 768×1024 and 1024×768: nothing overflows its column, nothing is cut off at the bottom, steps change at sensible points.
    - Is the type hierarchy obvious at a glance? Do numbers line up in columns?
    - Remove one accessory per page (Chanel's rule).
 4. Fix, re-screenshot, and compare before/after.
 
 ## 2. Accessibility
-- Tab through every page: there is a visible focus ring everywhere, the order is logical, the skip link works, and there are no keyboard traps in the sector drawer or filters.
+- Tab through every page: there is a visible focus ring everywhere (also on dark sections and the header over them), the order is logical, the skip link works, the mobile menu traps nothing, and a focused card in the sideways project reel scrolls into view.
 - Contrast: check every text/background pair (WebAIM checker or `npx @axe-core/cli`). `--redline` text only at ≥ 24px or bold ≥ 18.66px.
-- `npx @axe-core/cli http://localhost:4321/<page>`: zero serious/critical issues.
+- axe (`@axe-core/cli`, or inject `axe-core` with Playwright): zero serious/critical issues, run once with motion on and once with reduced motion. Text dimmed by an effect (inactive process verbs, regions before they widen) must still pass.
 - The ledger is a `<table>` with a `<caption>` and `scope` on headers. Images have descriptive alt text; decorative SVG annotations get `aria-hidden="true"` with the measure repeated in text nearby.
-- Turn on `prefers-reduced-motion` in DevTools: the hero shows its final state with no drawing.
+- Turn on `prefers-reduced-motion` in DevTools: nothing moves, nothing is hidden, nothing pins; the hero is a still half-drawing, half-photo frame.
 
 ## 3. Performance
-- `npx lighthouse http://localhost:4321/ --preset=desktop` and a mobile run: every category ≥ 95.
+- `npx lighthouse http://localhost:4321/ --preset=desktop` and a mobile run: performance ≥ 95 desktop and ≥ 85 mobile (the motion costs a few points on throttled phones), accessibility and best practices 100. SEO stays below 100 only because of the required `noindex`.
 - Hero LCP image served as AVIF/WebP with `fetchpriority="high"`. Video ≤ 4MB and skipped on `Save-Data`/reduced motion.
-- No layout shift from fonts or images (CLS < 0.05). JS on Home < 15KB.
+- No layout shift from fonts or images (CLS < 0.05; it is 0 now). JS on Home about 70 KB gzipped (GSAP, Lenis, engine, sections); don't grow it without a reason.
+- WebGL: in headless Chrome (software rendering) the hero must fall back to the still drawing; a per-frame video filter there blocks the main thread for seconds.
 
 ## 4. Content and facts
 - Every number on the site matches `docs/content/site-copy.md` / `src/data/*.json`. Years in business are computed from 1979.
