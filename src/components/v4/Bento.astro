@@ -36,7 +36,7 @@ const x = (d: number) => ((d + AX) / (2 * AX)) * 100;
     </div>
 
     <div class="tile t-yellow" data-tile>
-      <p class="t-big"><span data-count="8000" data-suffix="+">8,000+</span></p>
+      <p class="t-big"><span data-bento-count>8,000+</span></p>
       <p class="t-small">projects estimated since {firm.founded}</p>
     </div>
 
@@ -125,7 +125,12 @@ const x = (d: number) => ((d + AX) / (2 * AX)) * 100;
       // Tiles rise into place after the intro.
       const tiles = root.querySelectorAll<HTMLElement>('[data-tile]');
       gsap.set(tiles, { y: 60, autoAlpha: 0, scale: 0.96 });
-      introDone().then(() => gsap.to(tiles, { y: 0, autoAlpha: 1, scale: 1, duration: 1.3, ease: 'expo.out', stagger: 0.08 }));
+      introDone().then(() => {
+        gsap.to(tiles, { y: 0, autoAlpha: 1, scale: 1, duration: 1.3, ease: 'expo.out', stagger: 0.08 });
+        const el = q<HTMLElement>('[data-bento-count]');
+        const n = { v: 0 };
+        gsap.to(n, { v: 8000, duration: 2.2, delay: 0.3, ease: 'power3.out', onUpdate: () => { el.textContent = Math.round(n.v).toLocaleString('en-US') + '+'; } });
+      });
       // Scrolling away turns the drawing into the city and lifts the grid.
       const st = { p: 0.0 };
       gsap.to(st, {
