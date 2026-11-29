@@ -1,6 +1,6 @@
 # Build prompt: Costing Services Group, website redesign concept
 
-Paste this whole file into a coding agent (Claude Code, Cursor, etc.) as the brief, or tell it: *"Read `docs/BUILD_PROMPT.md` and `CLAUDE.md`, then build the site."* Everything the agent needs is in this repo: the brief, the design system, the real copy (`docs/content/site-copy.md`) and the asset list (`assets/manifest.csv`).
+Paste this whole file into a coding agent (Claude Code, Cursor, etc.) as the brief, or tell it: *"Read `docs/BUILD_PROMPT.md` and `CLAUDE.md`, then build the site."* Everything the agent needs is in this repo: the brief, the design system, the real copy (`docs/content/site-copy.md`) the asset list (`assets/manifest.json`) and the images themselves (`public/media/`).
 
 ---
 
@@ -178,8 +178,8 @@ If you catch yourself adding an eyebrow label, a `→` on every link, middle-dot
 
 - **Stack:** [Astro](https://astro.build) 5 (static output), TypeScript, plain CSS with custom properties (one `tokens.css`, then component-scoped styles). **No Tailwind, no UI kit**: the point is a bespoke look.
 - **Pages:** `/`, `/services/`, `/projects/`, `/projects/[slug]/`, `/about/`, `/contact/`, plus a styled 404.
-- **Data:** `src/data/variances.json` (the ledger), `src/data/projects.json` (from `scripts/scrape-projects.mjs`), `src/data/sectors.json`, `src/data/services.json`, `src/data/testimonials.json`.
-- **Images:** run `scripts/fetch-assets.sh` to download into `assets/source/`, then use `astro:assets` `<Picture>` for AVIF/WebP, explicit width and height, `loading="lazy"` below the fold, and `fetchpriority="high"` on the hero poster. Hero video: keep it ≤ 4MB as WebM + MP4, `muted playsinline autoplay loop`, with a poster, and swap it for the poster under `prefers-reduced-motion` or `Save-Data`.
+- **Data:** `src/data/variances.json` (the ledger), `src/data/projects.json` (27 projects, captured from the live portfolio), `src/data/sectors.json`, `src/data/services.json`, `src/data/testimonials.json`.
+- **Images:** the originals are committed in `public/media/` (see `assets/manifest.json` for sizes and dimensions). Serve web-sized AVIF/WebP derivatives (e.g. via `astro:assets` `<Picture>` or a sharp step), explicit width and height, `loading="lazy"` below the fold, and `fetchpriority="high"` on the hero poster. Hero video: keep it ≤ 4MB as WebM + MP4, `muted playsinline autoplay loop`, with a poster, and swap it for the poster under `prefers-reduced-motion` or `Save-Data`.
 - **Components to build:** `DimensionLine.astro` (SVG: two ticks + line + centered label; props for from/to as % of container, orientation, color), `Redline.astro` (SVG hand-drawn ellipse or underline that wraps any inline content; 3 path variants so it never looks stamped), `TitleBlock.astro` (key/value table with square box rules), `Ledger.astro` (accessible `<table>` with caption; the row highlight follows `:hover` and `:focus-within`), `VarianceDotPlot.astro` (static SVG, labelled axes, generated from the JSON at build time), `SheetSet.astro`, `SectorDrawer.astro`.
 - **Quality floor (non-negotiable):** Lighthouse ≥ 95 on Performance, Accessibility, Best Practices and SEO (mobile); visible focus rings (`--csg-slate`, 2px offset); fully keyboard-navigable nav, ledger, drawer and filters; semantic landmarks; skip link; the ledger is a real `<table>`; works at 320px wide; no layout shift from fonts (`font-display: swap` + `size-adjust` fallback); total JS on Home under 15KB (the hero sequence and filters only).
 - **SEO (for the pitch, kept `noindex` until approved):** unique `<title>` and meta description per page (the current site's are weak, e.g. "Complete Construction Cost Management Svcs"), `LocalBusiness` + `ProfessionalService` JSON-LD with address, phone and hours, and Open Graph images.
@@ -190,7 +190,7 @@ If you catch yourself adding an eyebrow label, a `→` on every link, middle-dot
 ## 7. Process the agent must follow
 
 1. Read `CLAUDE.md`, then load the skills it lists (`frontend-design` first).
-2. Run `scripts/fetch-assets.sh` and `node scripts/scrape-projects.mjs`. Check that every file in `assets/manifest.csv` downloaded, and report any that didn't.
+2. Check `public/media/` has every file in `assets/manifest.json` (`npm run fetch-assets -- --strict` re-downloads anything missing).
 3. Build the token file and the four signature components (`DimensionLine`, `Redline`, `TitleBlock`, `Ledger`) **first**, on a `/lab` page, and screenshot them before building pages.
 4. Build Home, take desktop (1440) and mobile (390) screenshots, and critique them against Sections 1–4 using the `site-qa` skill. Fix, then move on.
 5. Build the remaining pages, then run the full `site-qa` checklist and write the results to `docs/QA.md`.

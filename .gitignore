@@ -5,5 +5,5 @@ dist/
 .env.*
 !.env.example
 .DS_Store
-assets/source/
+.wrangler/
 docs/shots/

@@ -1,0 +1,17 @@
+// Cloudflare Workers (static assets only). The site is fully static: `npm run build`
+// downloads the CSG images into public/media and writes the site to dist/.
+// `name` must match the Worker's name in the Cloudflare dashboard.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "costing-service-group",
+  "compatibility_date": "2026-11-29",
+  "build": {
+    // Runs before every `wrangler deploy`, so the deploy works even if the
+    // dashboard's build command is left empty.
+    "command": "npm run build"
+  },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

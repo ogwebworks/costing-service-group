@@ -1,25 +1,35 @@
-// Resolve an asset by its file name in assets/manifest.csv.
-// Uses the local copy in public/media/<group>/<file> when it exists (after scripts/fetch-assets.sh),
-// otherwise CSG's original URL so the concept still renders in a normal browser.
+// Resolve an asset by its file name in assets/manifest.json.
+// Uses the local copy in public/media/<group>/<file> when it exists (committed, or downloaded
+// by scripts/fetch-assets.mjs during the build), otherwise CSG's original URL.
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-type Entry = { group: string; file: string; url: string; note: string };
+export type MediaEntry = {
+  group: string;
+  file: string;
+  url: string;
+  kb: number | null;
+  pages: number;
+  alt: string;
+  note: string;
+  project?: string;
+  width?: number;
+  height?: number;
+};
 
-const rows = readFileSync(join(process.cwd(), 'assets/manifest.csv'), 'utf8')
-  .trim()
-  .split('\n')
-  .slice(1)
-  .map((line) => {
-    const [group, file, url, ...note] = line.split(',');
-    return { group, file, url, note: note.join(',') } as Entry;
-  });
+const manifest = JSON.parse(readFileSync(join(process.cwd(), 'assets/manifest.json'), 'utf8')) as {
+  files: MediaEntry[];
+};
+const byFile = new Map(manifest.files.map((e) => [e.file, e]));
 
-const byFile = new Map(rows.map((r) => [r.file, r]));
+export function mediaEntry(file: string): MediaEntry {
+  const entry = byFile.get(file);
+  if (!entry) throw new Error(`media(): "${file}" is not in assets/manifest.json`);
+  return entry;
+}
 
 export function media(file: string): string {
-  const entry = byFile.get(file);
-  if (!entry) throw new Error(`media(): "${file}" is not in assets/manifest.csv`);
+  const entry = mediaEntry(file);
   const local = join(process.cwd(), 'public/media', entry.group, entry.file);
   return existsSync(local) ? `/media/${entry.group}/${entry.file}` : entry.url;
 }

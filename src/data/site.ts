@@ -58,19 +58,22 @@ export const services = [
 ];
 
 export const sectors = [
-  { name: 'Arts', file: 'arts.jpg' },
-  { name: 'Aviation', file: 'aviation.jpg' },
-  { name: 'Corporate', file: 'corporate.jpg' },
-  { name: 'Government', file: 'government.jpg' },
-  { name: 'Healthcare', file: 'healthcare.jpg' },
-  { name: 'Higher education', file: 'higher-education.jpg' },
-  { name: 'K-12', file: 'k-12.jpg' },
-  { name: 'Transportation', file: 'transportation.jpg' },
-  { name: 'Sustainable & LEED', file: 'leed.jpg' },
-  { name: 'Parks & recreation', file: 'parks-rec.jpg' },
-  { name: 'Public safety', file: 'public-safety.jpg' },
-  { name: 'Stadiums', file: 'stadiums.jpg' },
+  { name: 'Arts', keep: 'bottom', file: 'arts.jpg' },
+  { name: 'Aviation', keep: 'bottom', file: 'aviation.jpg' },
+  { name: 'Corporate', keep: 'top', file: 'corporate.jpg' },
+  { name: 'Government', keep: 'top', file: 'government.jpg' },
+  { name: 'Healthcare', keep: 'top', file: 'healthcare.jpg' },
+  { name: 'Higher education', keep: 'top', file: 'higher-education.jpg' },
+  { name: 'K-12', keep: 'bottom', file: 'k-12.jpg' },
+  { name: 'Transportation', keep: 'bottom', file: 'transportation.jpg' },
+  { name: 'Sustainable & LEED', keep: 'top', file: 'leed.jpg' },
+  { name: 'Parks & recreation', keep: 'top', file: 'parks-rec.jpg' },
+  { name: 'Public safety', keep: 'top', file: 'public-safety.jpg' },
+  { name: 'Stadiums', keep: 'top', file: 'stadiums.jpg' },
 ];
+
+// `keep`: the CSG sector photos have their name burned into one edge; the drawer crops to
+// 2.3:1 anchored on the opposite edge so the label falls outside the frame.
 
 // Featured projects: only facts we have. Porsche details come from the live project page.
 export const featured = {
@@ -88,7 +91,7 @@ export const featured = {
     ],
   },
   more: [
-    { name: 'Grady perioperative & hybrid OR', place: 'Atlanta, GA', sector: 'Healthcare', file: 'grady-hybrid-or.jpg', alt: 'Perioperative and hybrid operating room, Grady Memorial Hospital, Atlanta', credit: 'Photo: Erik Meadows Photography' },
+    { name: 'Grady perioperative & hybrid OR', place: 'Atlanta, GA', sector: 'Healthcare', file: 'grady-hybrid-or.jpg', alt: 'Grady Memorial Hospital, Atlanta', credit: 'Photo: Erik Meadows Photography' },
     { name: 'Georgia State University School of Law', place: 'Atlanta, GA', sector: 'Higher education', file: 'gsu-law.jpg', alt: 'Georgia State University School of Law, Atlanta' },
     { name: 'The Lucas Theatre for the Arts', place: 'Savannah, GA', sector: 'Arts', file: 'lucas-theatre.jpg', alt: 'The Lucas Theatre for the Arts, Savannah' },
   ],

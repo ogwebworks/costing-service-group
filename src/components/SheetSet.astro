@@ -2,7 +2,7 @@
 import DimensionLine from './DimensionLine.astro';
 import TitleBlock from './TitleBlock.astro';
 import { featured } from '../data/site';
-import { media } from '../lib/media';
+import { media, mediaEntry } from '../lib/media';
 const { lead, more } = featured;
 ---
 <section class="sheets section" aria-labelledby="sheets-title">
@@ -17,7 +17,7 @@ const { lead, more } = featured;
         <div class="lead__dim-top"><DimensionLine label="200,000 SF headquarters" /></div>
         <div class="lead__frame">
           <div class="photo lead__photo">
-            <img src={media(lead.file)} alt={lead.alt} width="800" height="800" loading="lazy" decoding="async" />
+            <img src={media(lead.file)} alt={lead.alt} width={mediaEntry(lead.file).width} height={mediaEntry(lead.file).height} loading="lazy" decoding="async" />
           </div>
           <div class="lead__dim-side"><DimensionLine orientation="v" label="26-acre campus" /></div>
         </div>
@@ -32,7 +32,7 @@ const { lead, more } = featured;
       {more.map((p) => (
         <li class="sheet">
           <div class="photo sheet__photo">
-            <img src={media(p.file)} alt={p.alt} width="800" height="800" loading="lazy" decoding="async" />
+            <img src={media(p.file)} alt={p.alt} width={mediaEntry(p.file).width} height={mediaEntry(p.file).height} loading="lazy" decoding="async" />
           </div>
           <div class="sheet__block">
             <h3 class="sheet__name">{p.name}</h3>

@@ -1,7 +1,8 @@
 ---
 import { firm } from '../data/site';
 import { yearsSince } from '../lib/format';
-import { media } from '../lib/media';
+import { media, mediaEntry } from '../lib/media';
+const logo = mediaEntry('csg-logo-retina.png');
 
 const years = yearsSince(firm.founded);
 ---
@@ -18,7 +19,7 @@ const years = yearsSince(firm.founded);
       <div class="cell cell--logo">
         <dt class="visually-hidden">Firm</dt>
         <dd>
-          <img src={media('csg-logo-retina.png')} alt="Costing Services Group, Inc." width="864" height="288" loading="lazy" />
+          <img src={media(logo.file)} alt="Costing Services Group, Inc." width={logo.width} height={logo.height} loading="lazy" />
         </dd>
       </div>
       <div class="cell"><dt class="data">Founded</dt><dd class="fig">{firm.founded}</dd></div>

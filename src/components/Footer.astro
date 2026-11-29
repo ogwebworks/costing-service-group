@@ -1,13 +1,19 @@
 ---
 import { firm, services } from '../data/site';
-import { media } from '../lib/media';
+import { media, mediaEntry } from '../lib/media';
+const logo = mediaEntry('csg-logo-small.png');
+const badges = [
+  ['wbenc.png', 'WBENC certified women’s business enterprise'],
+  ['aspe.png', 'ASPE Certified Professional Estimator seal'],
+  ['leed-green.png', 'LEED Green Associate'],
+].map(([file, alt]) => ({ ...mediaEntry(file), alt }));
 const year = new Date().getFullYear();
 ---
 <footer class="footer">
   <div class="wrap">
     <div class="footer__block">
       <div class="fc fc--brand">
-        <img src={media('csg-logo-small.png')} alt="Costing Services Group, Inc." width="227" height="78" loading="lazy" />
+        <img src={media(logo.file)} alt="Costing Services Group, Inc." width={logo.width} height={logo.height} loading="lazy" />
         <p>Construction cost estimating since {firm.founded}.</p>
       </div>
       <div class="fc">
@@ -27,14 +33,12 @@ const year = new Date().getFullYear();
       <div class="fc fc--badges">
         <h2 class="data">Certified &amp; affiliated</h2>
         <ul role="list" class="badges">
-          <li><img src={media('wbenc.png')} alt="WBENC certified women’s business enterprise" loading="lazy" /></li>
-          <li><img src={media('aspe.png')} alt="American Society of Professional Estimators" loading="lazy" /></li>
-          <li><img src={media('leed-green.png')} alt="LEED Green Associate" loading="lazy" /></li>
+          {badges.map((b) => <li><img src={media(b.file)} alt={b.alt} width={b.width} height={b.height} loading="lazy" /></li>)}
         </ul>
       </div>
     </div>
     <p class="footer__fine data">
-      © {year} {firm.legalName}. Concept redesign prepared for review. Not the official CSG website.
+      © {year} {firm.legalName} Concept redesign prepared for review. Not the official CSG website.
     </p>
   </div>
 </footer>

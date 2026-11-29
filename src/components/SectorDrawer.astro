@@ -1,6 +1,6 @@
 ---
 import { sectors } from '../data/site';
-import { media } from '../lib/media';
+import { media, mediaEntry } from '../lib/media';
 ---
 <section class="drawer section" aria-labelledby="drawer-title">
   <div class="wrap drawer__head">
@@ -13,8 +13,8 @@ import { media } from '../lib/media';
       {sectors.map((s, i) => (
         <li class="folder">
           <span class="folder__tab data">{s.name}</span>
-          <div class="photo folder__photo">
-            <img src={media(s.file)} alt="" width="800" height="459" loading="lazy" decoding="async" />
+          <div class="photo folder__photo" style={`--keep:${s.keep}`}>
+            <img src={media(s.file)} alt="" width={mediaEntry(s.file).width} height={mediaEntry(s.file).height} loading="lazy" decoding="async" />
           </div>
         </li>
       ))}
@@ -35,7 +35,7 @@ import { media } from '../lib/media';
     scrollbar-width: thin; scrollbar-color: var(--linework) transparent;
   }
   .drawer__list { display: flex; gap: 6px; width: max-content; }
-  .folder { width: clamp(240px, 26vw, 340px); scroll-snap-align: start; }
+  .folder { width: clamp(280px, 30vw, 420px); scroll-snap-align: start; }
   .folder__tab {
     display: inline-block; padding: 8px 16px 7px; margin-left: 0;
     background: var(--sheet); border: var(--rule); border-bottom: 0;
@@ -43,7 +43,8 @@ import { media } from '../lib/media';
   }
   .folder:nth-child(3n + 2) .folder__tab { margin-left: 33%; }
   .folder:nth-child(3n) .folder__tab { margin-left: 58%; }
-  .folder__photo { aspect-ratio: 800 / 459; border: var(--rule); }
+  .folder__photo { aspect-ratio: 2.3 / 1; border: var(--rule); }
+  .folder__photo img { object-position: 50% var(--keep); }
   .folder__photo img { filter: grayscale(.25); transition: filter .3s; }
   .folder:hover .folder__photo img { filter: none; }
 

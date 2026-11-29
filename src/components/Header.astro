@@ -1,6 +1,7 @@
 ---
 import { firm } from '../data/site';
-import { media } from '../lib/media';
+import { media, mediaEntry } from '../lib/media';
+const logo = mediaEntry('csg-logo-sticky-retina.png');
 const links = [
   ['Services', '/services/'],
   ['Projects', '/projects/'],
@@ -12,7 +13,7 @@ const path = Astro.url.pathname;
 <header class="site-header">
   <div class="site-header__bar">
     <a class="brand" href="/" aria-label="Costing Services Group, home">
-      <img src={media('csg-logo-sticky-retina.png')} alt="" width="432" height="216" />
+      <img src={media(logo.file)} alt="" width={logo.width} height={logo.height} />
     </a>
     <nav class="nav" aria-label="Main">
       <ul role="list">

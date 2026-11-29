@@ -76,7 +76,7 @@ UPS IT Campus [ups-it-campus] · Atlanta Botanical Garden, Southern Seasons Gard
 
 Example detail (Porsche Cars North America HQ): Location Atlanta, GA · Client HOK · Category New construction · Type Commercial, training center, administrative, customer driving experience · Size 200,000 SF, 26-acre headquarters · Estimated construction value $15.5M.
 
-Run `node scripts/scrape-projects.mjs` to pull these fields for every project into `src/data/projects.json`.
+All 27 projects, with these fields, are in `src/data/projects.json`. Three pairs share identical figures on CSG's site (Grady OR / Miller Grove Middle School: 131,837 SF and $6.6M; Atlanta Botanical Garden / Milton Library: 26,898 SF; Shakespeare's Tavern / Lucas Theatre: 44,826 SF). They're flagged in the JSON. Ask CSG which figures are right.
 
 ## Client stories (about page)
 **Clark Nexsen: personable service and accuracy.**

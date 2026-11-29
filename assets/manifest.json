@@ -1,0 +1,770 @@
+{
+  "source": "https://costingservicesgroup.com: every image, video and document referenced by its 101 sitemap URLs (pages, posts, portfolio items, archives), crawled 2026-11-29",
+  "notes": [
+    "URLs point to the full-size originals (WordPress resized copies such as -800x800 were resolved to the original upload).",
+    "kb = file size reported by CSG’s server; width/height measured from the downloaded originals.",
+    "Broken on the live site, so not included: the About, Services, Projects and Contact page header photos were hosted in an Amazon S3 bucket (\"costing-services-group\") that no longer exists (NoSuchBucket); plus nothing.gif (placeholder), CSG-Logo-and-Tag-432x144-2.png, 20110928_BCD_Image-for-CSG.jpg and College-of-Law-Building-Front.jpg, which all return 404.",
+    "Images, video and text belong to Costing Services Group and its photographers (Grady photo: Erik Meadows Photography; hero video: licensed stock)."
+  ],
+  "files": [
+    {
+      "group": "brand",
+      "file": "csg-logo-432.png",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/CSG-Logo-and-Tag-432x144-1.png",
+      "kb": 1462,
+      "pages": 96,
+      "alt": "",
+      "note": "High-resolution logo master (4553×1958), despite the file name",
+      "width": 4553,
+      "height": 1958
+    },
+    {
+      "group": "brand",
+      "file": "csg-logo-retina.png",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/CSG-Logo-and-Tag-Retina-864x288-1.png",
+      "kb": 116,
+      "pages": 96,
+      "alt": "CSG Logo",
+      "note": "Primary logo with tagline (864×288)",
+      "width": 670,
+      "height": 288
+    },
+    {
+      "group": "brand",
+      "file": "csg-logo-small.png",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/CSG-Logo-and-Tag-227x78-1.png",
+      "kb": 68,
+      "pages": 96,
+      "alt": "",
+      "note": "Footer logo",
+      "width": 181,
+      "height": 78
+    },
+    {
+      "group": "brand",
+      "file": "csg-logo-sticky-retina.png",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/CSG-Logo-and-Tag-Sticky-Retina-432x216-1.png",
+      "kb": 101,
+      "pages": 96,
+      "alt": "",
+      "note": "Compact logo, retina",
+      "width": 503,
+      "height": 216
+    },
+    {
+      "group": "brand",
+      "file": "csg-logo-sticky.png",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/CSG-Logo-and-Tag-Sticky-216x108-1.png",
+      "kb": 74,
+      "pages": 96,
+      "alt": "Costing Services Group | Construction Cost Estimating Logo",
+      "note": "Compact logo",
+      "width": 251,
+      "height": 108
+    },
+    {
+      "group": "brand",
+      "file": "favicon-ipad-retina.png",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/CSGlogo-Favicon-iPad-Retina.png",
+      "kb": 61,
+      "pages": 96,
+      "alt": "",
+      "note": "Apple touch icon, iPad retina",
+      "width": 144,
+      "height": 144
+    },
+    {
+      "group": "brand",
+      "file": "favicon-ipad.png",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/CSGlogo-Favicon-iPad.png",
+      "kb": 58,
+      "pages": 96,
+      "alt": "",
+      "note": "Apple touch icon, iPad",
+      "width": 72,
+      "height": 72
+    },
+    {
+      "group": "brand",
+      "file": "favicon-iphone.png",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/CSGlogo-Favicon-iPhone.png",
+      "kb": 57,
+      "pages": 96,
+      "alt": "",
+      "note": "Apple touch icon, iPhone",
+      "width": 57,
+      "height": 57
+    },
+    {
+      "group": "brand",
+      "file": "favicon-retina.png",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/CSGlogo-Favicon-Retina.png",
+      "kb": 59,
+      "pages": 96,
+      "alt": "",
+      "note": "Favicon, retina",
+      "width": 114,
+      "height": 114
+    },
+    {
+      "group": "brand",
+      "file": "favicon.png",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/CSGlogo-Favicon.png",
+      "kb": 57,
+      "pages": 96,
+      "alt": "",
+      "note": "Favicon",
+      "width": 32,
+      "height": 32
+    },
+    {
+      "group": "badge",
+      "file": "aspe.png",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/costing-services-group_ASPE.png",
+      "kb": 41,
+      "pages": 96,
+      "alt": "American Society of Professional Estimators",
+      "note": "ASPE membership",
+      "width": 150,
+      "height": 150
+    },
+    {
+      "group": "badge",
+      "file": "leed-green.png",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Leed-Green-round.png",
+      "kb": 5,
+      "pages": 96,
+      "alt": "LEED Associate",
+      "note": "LEED Green Associate",
+      "width": 232,
+      "height": 218
+    },
+    {
+      "group": "badge",
+      "file": "wbenc.png",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/costing-services-group_WBENC.png",
+      "kb": 30,
+      "pages": 96,
+      "alt": "Women's Business Enterprise National Council",
+      "note": "WBENC certification",
+      "width": 200,
+      "height": 83
+    },
+    {
+      "group": "hero",
+      "file": "atlanta-aerial-cityscape.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/atlanta-aerial-cityscape.jpg",
+      "kb": 266,
+      "pages": 3,
+      "alt": "Atlanta Aerial Cityscape",
+      "note": "Hero poster still",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "group": "hero",
+      "file": "atlanta-aerial.mp4",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/043694753-atlanta-aerial-cityscape-freew.mp4",
+      "kb": 7832,
+      "pages": 3,
+      "alt": "",
+      "note": "Hero video, stock footage licensed by CSG. Confirm licence before reuse"
+    },
+    {
+      "group": "hero",
+      "file": "atlanta-aerial.webm",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/043694753-atlanta-aerial-cityscape-freew.webm",
+      "kb": 9144,
+      "pages": 3,
+      "alt": "",
+      "note": "Hero video (WebM), same stock footage"
+    },
+    {
+      "group": "home",
+      "file": "home-stats-bkg.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/costing-services-group-homepg-stats-bkg-2.jpg",
+      "kb": 242,
+      "pages": 3,
+      "alt": "",
+      "note": "Home stats band background",
+      "width": 2000,
+      "height": 1333
+    },
+    {
+      "group": "home",
+      "file": "home-testimonial-bkg.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/costing-services-group_homepg-testimonial-bkg.jpg",
+      "kb": 368,
+      "pages": 7,
+      "alt": "",
+      "note": "Testimonial band background (home and others)",
+      "width": 2000,
+      "height": 1333
+    },
+    {
+      "group": "about",
+      "file": "gsu-law-school.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/GSU-Law-School.jpg",
+      "kb": 497,
+      "pages": 1,
+      "alt": "",
+      "note": "About page image",
+      "width": 2045,
+      "height": 1363
+    },
+    {
+      "group": "services",
+      "file": "delta-crown-room.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Delta-Crown-Room.jpg",
+      "kb": 537,
+      "pages": 1,
+      "alt": "",
+      "note": "Services page image",
+      "width": 2000,
+      "height": 1333
+    },
+    {
+      "group": "services",
+      "file": "services-header-grady.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Services-Page-Header-Image-Grady-Split-Screen.jpg",
+      "kb": 2147,
+      "pages": 1,
+      "alt": "",
+      "note": "Services page header (Grady split screen)",
+      "width": 2045,
+      "height": 1363
+    },
+    {
+      "group": "projects",
+      "file": "boyd-elementary-school-banner.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Boyd-Elementary-School.jpg",
+      "kb": 670,
+      "pages": 31,
+      "alt": "",
+      "note": "Title-bar background on every project page",
+      "width": 2045,
+      "height": 1363
+    },
+    {
+      "group": "contact",
+      "file": "decatur-fire-station-1.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Decatur-Fire-Station-1.jpg",
+      "kb": 666,
+      "pages": 1,
+      "alt": "",
+      "note": "Contact page image",
+      "width": 2045,
+      "height": 1363
+    },
+    {
+      "group": "landing",
+      "file": "blueprints-on-table.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/CSG-Blueprints-on-Table.jpg",
+      "kb": 1409,
+      "pages": 1,
+      "alt": "",
+      "note": "Clients landing page image (/clients-landing-page/)",
+      "width": 2045,
+      "height": 1363
+    },
+    {
+      "group": "doc",
+      "file": "csg-brochure.pdf",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Costing-Services-Group-Brochure-LR.pdf",
+      "kb": 1531,
+      "pages": 1,
+      "alt": "",
+      "note": "Company brochure (PDF) linked from About as \"Download our brochure\""
+    },
+    {
+      "group": "sector",
+      "file": "arts.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Arts.jpg",
+      "kb": 706,
+      "pages": 3,
+      "alt": "",
+      "note": "Arts sector",
+      "width": 1500,
+      "height": 861
+    },
+    {
+      "group": "sector",
+      "file": "aviation.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Aviation.jpg",
+      "kb": 1179,
+      "pages": 3,
+      "alt": "",
+      "note": "Aviation sector",
+      "width": 1500,
+      "height": 861
+    },
+    {
+      "group": "sector",
+      "file": "corporate.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Corporate.jpg",
+      "kb": 455,
+      "pages": 3,
+      "alt": "",
+      "note": "Corporate sector",
+      "width": 1500,
+      "height": 861
+    },
+    {
+      "group": "sector",
+      "file": "government.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Government.jpg",
+      "kb": 1255,
+      "pages": 3,
+      "alt": "",
+      "note": "Government sector",
+      "width": 1500,
+      "height": 861
+    },
+    {
+      "group": "sector",
+      "file": "healthcare.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Healthcare.jpg",
+      "kb": 1032,
+      "pages": 3,
+      "alt": "",
+      "note": "Healthcare sector",
+      "width": 1500,
+      "height": 861
+    },
+    {
+      "group": "sector",
+      "file": "higher-education.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Higher-Education.jpg",
+      "kb": 922,
+      "pages": 3,
+      "alt": "",
+      "note": "Higher education sector",
+      "width": 1500,
+      "height": 861
+    },
+    {
+      "group": "sector",
+      "file": "k-12.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/K-12.jpg",
+      "kb": 870,
+      "pages": 3,
+      "alt": "",
+      "note": "K-12 sector",
+      "width": 1500,
+      "height": 861
+    },
+    {
+      "group": "sector",
+      "file": "leed.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/LEED.jpg",
+      "kb": 1399,
+      "pages": 3,
+      "alt": "",
+      "note": "Sustainable / LEED sector",
+      "width": 1500,
+      "height": 861
+    },
+    {
+      "group": "sector",
+      "file": "parks-rec.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Parks-Rec.jpg",
+      "kb": 1366,
+      "pages": 3,
+      "alt": "",
+      "note": "Parks & recreation sector",
+      "width": 1500,
+      "height": 861
+    },
+    {
+      "group": "sector",
+      "file": "public-safety.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Public-Safety.jpg",
+      "kb": 1161,
+      "pages": 3,
+      "alt": "",
+      "note": "Public safety sector",
+      "width": 1500,
+      "height": 861
+    },
+    {
+      "group": "sector",
+      "file": "stadiums.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Stadiums.jpg",
+      "kb": 1126,
+      "pages": 3,
+      "alt": "",
+      "note": "Stadiums sector",
+      "width": 1500,
+      "height": 861
+    },
+    {
+      "group": "sector",
+      "file": "transportation.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Transportation.jpg",
+      "kb": 828,
+      "pages": 3,
+      "alt": "",
+      "note": "Transportation sector",
+      "width": 1500,
+      "height": 861
+    },
+    {
+      "group": "project",
+      "file": "alderman-road-housing.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/alderman_road_student_housing_virginia.jpg",
+      "kb": 162,
+      "pages": 7,
+      "alt": "Alderman Road Student Housing, University of Virginia",
+      "note": "Project photo: alderman-road-student-housing",
+      "project": "alderman-road-student-housing",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "aquatic-center.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Cherokee-Aquatic-Center-1.jpg",
+      "kb": 220,
+      "pages": 9,
+      "alt": "",
+      "note": "Project photo: cumming-aquatic-center",
+      "project": "cumming-aquatic-center",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "atlanta-botanical-garden.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Lintons-Southern-Seasons-Garden.jpg",
+      "kb": 241,
+      "pages": 11,
+      "alt": "Linton's at Southern Seasons Garden",
+      "note": "Project photo: atlanta-botanical-gardens-southern-seasons-garden",
+      "project": "atlanta-botanical-gardens-southern-seasons-garden",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "beltline-eastside-trail.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Atlanta-Belt-Line-East-Side-Trail.jpg",
+      "kb": 277,
+      "pages": 14,
+      "alt": "Atlanta Belt Line East Side Trail",
+      "note": "Project photo: atlanta-beltline-east-side-trail",
+      "project": "atlanta-beltline-east-side-trail",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "binghamton-intermodal.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Binghamton_night_extwaiting.jpg",
+      "kb": 245,
+      "pages": 8,
+      "alt": "Binghamton Intermodal",
+      "note": "Project photo: binghamton-intermodal",
+      "project": "binghamton-intermodal",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "boyd-elementary.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Boyd-Elementary1.jpg",
+      "kb": 249,
+      "pages": 7,
+      "alt": "Boyd Elementary School",
+      "note": "Project photo: 1507",
+      "project": "1507",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "buckhead-crossing.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Buckhead-Crossing2.jpg",
+      "kb": 380,
+      "pages": 7,
+      "alt": "Buckhead Crossing Center",
+      "note": "Project photo: buckhead-crossing-shopping-center",
+      "project": "buckhead-crossing-shopping-center",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "chatham-welcome-center.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Chatham-County-Welcome-Center-Savannah-GA.jpg",
+      "kb": 165,
+      "pages": 10,
+      "alt": "",
+      "note": "Project photo: chatham-city-welcome-center",
+      "project": "chatham-city-welcome-center",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "christopher-newport-univ.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Christopher-Newport-Univ.jpg",
+      "kb": 202,
+      "pages": 7,
+      "alt": "Christopher Newport University",
+      "note": "Project photo: christopher-newport-university",
+      "project": "christopher-newport-university",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "decatur-fire-station-2.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Decatur-Fire-Station1.jpg",
+      "kb": 295,
+      "pages": 10,
+      "alt": "Decatur Fire Station No. 2",
+      "note": "Project photo: decatur-fire-station-number-2",
+      "project": "decatur-fire-station-number-2",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "dekalb-animal-shelter.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/DeKalb-Animal-Shelter.jpg",
+      "kb": 238,
+      "pages": 14,
+      "alt": "DeKalb Animal Shelter",
+      "note": "Project photo: dekalb-county-animal-shelter",
+      "project": "dekalb-county-animal-shelter",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "dekalb-south-precinct.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/DeKalb-S-Precinct.jpg",
+      "kb": 132,
+      "pages": 10,
+      "alt": "DeKalb County Police - Derwin Brown Memorial South Precinct",
+      "note": "Project photo: dekalb-county-south-precinct",
+      "project": "dekalb-county-south-precinct",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "delta-international-center.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/delta_airport_international_center_atlanta.jpg",
+      "kb": 188,
+      "pages": 14,
+      "alt": "Delta Airport International Center, Atlanta GA",
+      "note": "Project photo: delta-airport-international-center",
+      "project": "delta-airport-international-center",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "delta-sky-club-patio.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Delta-Sky-Club-Patio.jpg",
+      "kb": 150,
+      "pages": 10,
+      "alt": "Delta Sky Club Patio",
+      "note": "Project photo: delta-sky-club-patio",
+      "project": "delta-sky-club-patio",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "emory-campus-life.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Emory-Campus-Life-Center.jpg",
+      "kb": 188,
+      "pages": 11,
+      "alt": "Emory University Campus Life Center",
+      "note": "Project photo: 1509",
+      "project": "1509",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "grady-hybrid-or.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Grady-Memorial-Hospital-Atlanta-Costing-Services-Group-Erik-Meadows-Photography-Web-Crop-crop-e1510071238667.jpg",
+      "kb": 125,
+      "pages": 8,
+      "alt": "",
+      "note": "Project photo: grady-perioperative-and-hybrid-operating-room",
+      "project": "grady-perioperative-and-hybrid-operating-room",
+      "width": 800,
+      "height": 800
+    },
+    {
+      "group": "project",
+      "file": "gsu-law.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/GSU-Law-School1.jpg",
+      "kb": 359,
+      "pages": 14,
+      "alt": "Georgia State University School of Law",
+      "note": "Project photo: georgia-state-university-school-of-law",
+      "project": "georgia-state-university-school-of-law",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "gt-ebb.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/GT-EBB-Building-1-1.jpg",
+      "kb": 327,
+      "pages": 14,
+      "alt": "Georgia Institute of Technology Engineered Bio Systems Building",
+      "note": "Project photo: georgia-institute-of-technology-engineered-bio-systems-building",
+      "project": "georgia-institute-of-technology-engineered-bio-systems-building",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "jackson-healthcare-1.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Jackson-Healthcare1.jpg",
+      "kb": 270,
+      "pages": 15,
+      "alt": "Jackson Healthcare",
+      "note": "Project photo: jackson-health-care",
+      "project": "jackson-health-care",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "lucas-theatre.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Lucas-Arts-e1510071557194.jpg",
+      "kb": 118,
+      "pages": 8,
+      "alt": "",
+      "note": "Project photo: the-lucas-theatre-for-the-arts",
+      "project": "the-lucas-theatre-for-the-arts",
+      "width": 800,
+      "height": 800
+    },
+    {
+      "group": "project",
+      "file": "miller-grove-middle-school.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Miller-Grove-Middle-School.jpg",
+      "kb": 299,
+      "pages": 14,
+      "alt": "Miller Grove Middle School",
+      "note": "Project photo: miller-grove-middle-school",
+      "project": "miller-grove-middle-school",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "milton-library.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Milton-Library.jpg",
+      "kb": 356,
+      "pages": 11,
+      "alt": "Milton Library",
+      "note": "Project photo: milton-library",
+      "project": "milton-library",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "navy-federal-master-plan.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Navy-Federal-Credit-Union-Corporate-Master-Plan.jpg",
+      "kb": 149,
+      "pages": 10,
+      "alt": "Navy Federal Credit Union",
+      "note": "Project photo: navy-federal-credit-union-corporate-master-plan",
+      "project": "navy-federal-credit-union-corporate-master-plan",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "oakland-cemetery.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Oakland-Cemetery.jpg",
+      "kb": 265,
+      "pages": 10,
+      "alt": "Oakland Cemetery",
+      "note": "Project photo: historic-oakland-cemetery",
+      "project": "historic-oakland-cemetery",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "porsche-na-hq.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Porche-N-USA-HQ-1.jpg",
+      "kb": 116,
+      "pages": 22,
+      "alt": "Porsche North America Headquarters",
+      "note": "Project photo: porsche-cars-north-america-headquarters",
+      "project": "porsche-cars-north-america-headquarters",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "shakespeares-tavern.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Shakespears-Tavern.jpg",
+      "kb": 305,
+      "pages": 9,
+      "alt": "Shakespear's Tavern",
+      "note": "Project photo: shakespeares-tavern",
+      "project": "shakespeares-tavern",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "group": "project",
+      "file": "ups-it-campus.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/UPS-IT.jpg",
+      "kb": 166,
+      "pages": 14,
+      "alt": "",
+      "note": "Project photo: ups-it-campus",
+      "project": "ups-it-campus",
+      "width": 1500,
+      "height": 900
+    }
+  ],
+  "broken": [
+    {
+      "url": "https://s3.us-east-2.amazonaws.com/costing-services-group/Jackson-Healthcare.jpg",
+      "usedFor": "About page header (hosted on CSG S3)"
+    },
+    {
+      "url": "https://s3.us-east-2.amazonaws.com/costing-services-group/United-Methodist-Church.jpg",
+      "usedFor": "Services page header (hosted on CSG S3)"
+    },
+    {
+      "url": "https://s3.us-east-2.amazonaws.com/costing-services-group/Boyd-Elementary-School.jpg",
+      "usedFor": "Projects page header (hosted on CSG S3)"
+    },
+    {
+      "url": "https://s3.us-east-2.amazonaws.com/costing-services-group/Decatur-Fire-Station.jpg",
+      "usedFor": "Contact page header (hosted on CSG S3)"
+    },
+    {
+      "url": "https://costingservicesgroup.com/wp-content/uploads/nothing.gif",
+      "usedFor": "referenced in page HTML, returns 404"
+    },
+    {
+      "url": "https://costingservicesgroup.com/wp-content/uploads/CSG-Logo-and-Tag-432x144-2.png",
+      "usedFor": "referenced in page HTML, returns 404"
+    },
+    {
+      "url": "https://costingservicesgroup.com/wp-content/uploads/20110928_BCD_Image-for-CSG.jpg",
+      "usedFor": "referenced in page HTML, returns 404"
+    },
+    {
+      "url": "https://costingservicesgroup.com/wp-content/uploads/College-of-Law-Building-Front.jpg",
+      "usedFor": "referenced in page HTML, returns 404"
+    }
+  ]
+}
