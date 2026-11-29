@@ -58,7 +58,8 @@ void main() {
   vec2 G = mod(gl_FragCoord.xy, cell * 5.0);
   float minor = (g.x < dpr || g.y < dpr) ? 1.0 : 0.0;
   float major = (G.x < dpr || G.y < dpr) ? 1.0 : 0.0;
-  vec3 drawing = ink + lineCol * edge * 0.85 + lineCol * (minor * 0.03 + major * 0.055);
+  // ink lines on paper (uniform names kept: ink = paper background, lineCol = pencil)
+  vec3 drawing = mix(ink, lineCol, clamp(edge * 0.92 + minor * 0.05 + major * 0.09, 0.0, 1.0));
 
   // The scan front runs on a slight diagonal (top leads); the real city is left behind it.
   float d = v.x * 0.86 + (1.0 - v.y) * 0.14;
@@ -71,7 +72,7 @@ void main() {
   col = mix(col, scanCol, clamp(core + glow * 0.28, 0.0, 1.0) * on);
 
   vec2 q = v - 0.5;
-  col *= 1.0 - dot(q, q) * 0.45;
+  col *= 1.0 - dot(q, q) * 0.12 * built;
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -135,9 +136,9 @@ export class HeroGL {
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
     for (const name of ['tex', 'res', 'texRes', 'prog', 'dpr', 'ink', 'lineCol', 'scanCol']) this.u[name] = gl.getUniformLocation(program, name);
-    gl.uniform3fv(this.u.ink, hex('#141B20'));
-    gl.uniform3fv(this.u.lineCol, hex('#9DB3D6'));
-    gl.uniform3fv(this.u.scanCol, hex('#F07A68'));
+    gl.uniform3fv(this.u.ink, hex('#F4F2EE'));
+    gl.uniform3fv(this.u.lineCol, hex('#161616'));
+    gl.uniform3fv(this.u.scanCol, hex('#1F4FFF'));
 
     this.tex = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, this.tex);
@@ -145,7 +146,7 @@ export class HeroGL {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([20, 27, 32]));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([244, 242, 238]));
     gl.uniform2f(this.u.texRes, 1, 1);
     gl.uniform1i(this.u.tex, 0);
 

@@ -23,7 +23,7 @@ const examples: Record<string, { text: string; href?: string }> = {
 };
 const rows = sectors.map((s) => ({ ...s, ...examples[s.name], photo: img(s.file, { maxWidth: 800 }) }));
 ---
-<section class="markets on-dark" data-markets data-header-theme="dark" aria-labelledby="markets-title">
+<section class="markets on-dark paper" data-markets aria-labelledby="markets-title">
   <div class="wrap">
     <div class="markets__head">
       <h2 id="markets-title" class="markets__title display" data-reveal="stretch">From fire stations to stadiums.</h2>

@@ -85,3 +85,9 @@ Client feedback on v1: "very low quality… no uniqueness or freshness… no mot
 - `/projects/`, two project pages, `/services/`, `/about/`, `/contact/`, the brochure PDF and a build-time WebP all return 200; an unknown URL returns 404.
 - Found on that short window: the record's axis labels were cut off at the bottom. Fixed in 6fcb1b4 (stages size their type by viewport height; the process photo no longer stretches its rows) and checked at 1366×600, 1373×689, 1280×720, 1024×768, 768×1024, 1440×900 and 1920×1080.
 - A 70-second walkthrough video was recorded with Playwright for the client review.
+
+## 2026-11-30: v3, light editorial look
+
+Client feedback on v2: "the layout is not good at all… fonts and colors need urgent improvement." The client picked a light editorial direction (paper, black, one electric blue, a grotesk). Changes: new tokens, Instrument Sans, pill buttons, the hero rebuilt as an editorial grid with a framed pencil-on-paper drawing that opens to full screen, dark sections (process, markets, services report, about regions, next project, intro) turned to paper.
+
+**Checked:** home at 1440×900 and 390×844 (every screen), inner pages at 1440. axe: 0 contrast issues after raising dimmed verbs/regions to 0.58 opacity (≥3:1 on paper); one moderate heading-order note caused by the lazily revealed process title. Phone hero now loads a wider poster so the drawing stays sharp. Footer wordmark and region list re-sized for the new font.

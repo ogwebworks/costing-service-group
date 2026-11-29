@@ -1,21 +1,23 @@
 :root {
-  /* Color — see docs/BUILD_PROMPT.md §2 */
-  --vellum: #E9EDEA;
-  --sheet: #F7F8F6;
-  --graphite: #1D262B;
-  --ink: #141B20;              /* deepest surface: hero drawing, intro, footer */
-  --graphite-2: #26313A;       /* raised surface on dark bands */
-  --csg-slate: #3E5C8A;
-  --csg-slate-light: #9DB3D6;  /* slate for use on graphite */
-  --redline: #C23B2E;
-  --redline-on-dark: #F07A68;  /* same pencil, legible on graphite */
-  --linework: #8F9A9D;
-  --linework-soft: #C9D0CF;
-  --ink-2: #4C585E;            /* secondary text on vellum (AA) */
-  --on-dark-2: #B9C3C8;        /* secondary text on graphite (AA) */
+  /* Color (v3, light editorial): paper, black, one electric blue */
+  --paper: #F4F2EE;
+  --vellum: #F4F2EE;           /* page */
+  --sheet: #FBFAF7;            /* raised paper (cards, form) */
+  --graphite: #111111;         /* type, dark surfaces */
+  --ink: #0B0B0A;              /* footer, intro */
+  --graphite-2: #1C1C1A;
+  --accent: #1F4FFF;           /* electric blue: links, focus, the one highlight */
+  --csg-slate: #1F4FFF;
+  --csg-slate-light: #8EA4FF;  /* accent on black */
+  --redline: #1F4FFF;          /* pencil markup + variance figures now share the accent */
+  --redline-on-dark: #8EA4FF;
+  --linework: #B4AFA6;
+  --linework-soft: #DEDAD2;
+  --ink-2: #5C5952;            /* secondary text on paper (6:1) */
+  --on-dark-2: #A9A59C;        /* secondary text on black */
 
   /* Type: one variable family, personality from the width axis (62–125) */
-  --font: "Archivo Variable", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font: "Instrument Sans Variable", "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
   --wide: 125%;
   --normal: 100%;
   --narrow: 75%;
@@ -28,8 +30,8 @@
   --step-3: clamp(2rem, 1.4rem + 2vw, 2.666rem);
   --step-4: clamp(2.2rem, 1.4rem + 2.6vw, 3.4rem);
   --step-5: clamp(2.6rem, 1.4rem + 4vw, 4.6rem);
-  --step-6: clamp(3rem, 1rem + 6.4vw, 7rem);
-  --step-7: clamp(3.4rem, 0.6rem + 9vw, 10.5rem);
+  --step-6: clamp(3rem, 0.8rem + 7vw, 8rem);
+  --step-7: clamp(3.6rem, 0.4rem + 10.4vw, 12.5rem);
 
   /* Space & layout */
   --gutter: clamp(20px, 3vw, 40px);
@@ -38,7 +40,7 @@
   --section: clamp(96px, 12vw, 180px);
   --rule: 1px solid var(--linework);
   --rule-soft: 1px solid var(--linework-soft);
-  --rule-dark: 1px solid rgba(157, 179, 214, .22);
+  --rule-dark: 1px solid rgba(244, 242, 238, .16);
 
   /* Motion */
   --ease-draw: cubic-bezier(.65, .05, .25, 1);

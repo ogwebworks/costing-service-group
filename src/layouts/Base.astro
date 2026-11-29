@@ -4,7 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { firm } from '../data/site';
 import { media } from '../lib/media';
-import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import fontLatin from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wdth-normal.woff2?url';
 
 interface Props { title: string; description: string; ogImage?: string }
 const { title, description, ogImage = media('atlanta-aerial-cityscape.jpg') } = Astro.props;
@@ -35,8 +35,8 @@ const jsonLd = {
     <meta name="robots" content="noindex, nofollow" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#141B20" />
-    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#F4F2EE" />
+    <link rel="preload" href={fontLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" sizes="32x32" href={media('favicon.png')} />
     <link rel="icon" type="image/png" sizes="64x64" href={media('favicon-retina.png')} />
     <link rel="apple-touch-icon" href={media('favicon-ipad-retina.png')} />
@@ -56,7 +56,7 @@ const jsonLd = {
   <body>
     <a class="skip" href="#main">Skip to content</a>
 
-    <div class="intro" aria-hidden="true">
+    <div class="intro paper" aria-hidden="true">
       <span class="intro__line intro__line--t"></span>
       <span class="intro__line intro__line--r"></span>
       <span class="intro__line intro__line--b"></span>

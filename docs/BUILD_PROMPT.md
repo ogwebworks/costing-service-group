@@ -83,6 +83,12 @@ Check contrast for every text pairing (WCAG AA minimum). `--redline` on `--vellu
 - No drop shadows. Depth comes from 1px `--linework` rules and the `--sheet` / `--vellum` tonal step.
 - Layout grid: 12 columns, 1320px max, 24px gutters. Content is **left-aligned** throughout. Center alignment only appears inside dimension-line labels.
 
+### Look (v3, 30 Nov 2026: replaces the v1/v2 palette and type)
+The client rejected the dark, wide-type v2 look ("fonts and colors need urgent improvement") and chose a **light editorial** direction:
+- Paper `#F4F2EE`, raised paper `#FBFAF7`, black `#111111`, secondary text `#5C5952`, hairlines `#DEDAD2`, one accent: electric blue `#1F4FFF` (links, focus, the scan line, variance figures, pencil marks). Black is kept for the footer and the photo-backed quote.
+- One typeface: **Instrument Sans** (variable, width 75–100). Headlines weight 560, tight tracking (−0.055em), huge; body regular.
+- Asymmetric 12-column layouts; the hero is a headline across the top with copy on the left and a framed window on the right that opens to full screen on scroll. Buttons and filters are pills.
+
 ### Motion (v2, 29 Nov 2026: this replaces the original restraint rules)
 The first build followed a "one quiet animation" rule and the client rejected it as flat: *"no motion, no scroll effects, no zoom."* Version 2 is a full motion build, but every effect still comes from the estimator's world (drawings, scans, measurements, red pencil), so it reads as this firm and not as a template. See §8 for the system and the hooks.
 

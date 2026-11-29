@@ -12,17 +12,16 @@ An estimator's drawing set that comes alive as you scroll: Atlanta as a live lin
 
 v1 was deliberately still and the client rejected it ("no motion, no scroll effects, no zoom"). v2 keeps the same vocabulary and adds a motion layer. Every effect must come from the estimator's world (drawing, scanning, measuring, marking up), not from a template.
 
-## Tokens (`src/styles/tokens.css`)
+## Tokens (`src/styles/tokens.css`), v3 light editorial
 ```css
---vellum:#E9EDEA; --sheet:#F7F8F6;               /* light surfaces */
---graphite:#1D262B; --ink:#141B20; --graphite-2:#26313A; /* dark surfaces: ink = hero, intro, process, footer */
---csg-slate:#3E5C8A; --csg-slate-light:#9DB3D6;  /* brand blue: links, dimension lines, focus (light / on dark) */
---redline:#C23B2E; --redline-on-dark:#F07A68;    /* RESERVED: pencil markup, the scan line, variance figures */
---linework:#8F9A9D; --linework-soft:#C9D0CF;     /* hairlines */
---ink-2:#4C585E; --on-dark-2:#B9C3C8;            /* secondary text (AA) */
---step-0 … --step-7 (7 = clamp(3.4rem, 0.6rem + 9vw, 10.5rem)); --edge; --section; --ease-out; --ease-draw
+--paper/--vellum:#F4F2EE; --sheet:#FBFAF7;   /* page, raised paper */
+--graphite:#111111; --ink:#0B0B0A;           /* type; footer + intro background */
+--accent/--csg-slate/--redline:#1F4FFF;      /* the one colour: links, focus, scan, variance, pencil */
+--csg-slate-light/--redline-on-dark:#8EA4FF; /* accent on black */
+--linework:#B4AFA6; --linework-soft:#DEDAD2; --ink-2:#5C5952; --on-dark-2:#A9A59C
 ```
-Type: Archivo variable only. `.display` (wdth 125, 760), `.heading` (wdth 125, 680), body at wdth 100, `.data` at wdth 75 with tabular figures. `--wdth` is a registered `@property`, so the width axis can transition and animate.
+`.paper` turns a section that was written for dark surfaces into a light one by swapping those variables.
+Type: Instrument Sans variable only (width 75–100, weight 400–700). `.display`/`.heading` weight 560, tracking −0.055/−0.035em. `--wdth` animations clamp to 75–100. Buttons and filters are pills.
 
 ## Signature components
 | Component | Rules |
