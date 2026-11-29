@@ -1,4 +1,4 @@
-@import "@fontsource-variable/bricolage-grotesque/wdth.css";
+@import "@fontsource-variable/plus-jakarta-sans/index.css";
 @import "lenis/dist/lenis.css";
 @import "./tokens.css";
 
@@ -37,16 +37,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .display, .heading { --wdth: 125; }
 .display {
   font-variation-settings: "wdth" var(--wdth, 125);
-  font-weight: 680;
+  font-weight: 700;
   letter-spacing: -0.045em;
-  line-height: .88;
+  line-height: .98;
   text-wrap: balance;
 }
 .heading {
   font-variation-settings: "wdth" var(--wdth, 125);
-  font-weight: 640;
+  font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: .98;
+  line-height: 1.05;
   text-wrap: balance;
 }
 .data {
@@ -64,10 +64,10 @@ p { max-width: 68ch; text-wrap: pretty; }
 .on-dark { background: var(--graphite); color: var(--sheet); }
 /* Paper: a section that used to be dark, now light. Swaps the dark-surface variables. */
 .paper {
-  --ink: var(--paper); --graphite: var(--paper); --graphite-2: #DAD6CE; --sheet: #16171A;
+  --ink: var(--paper); --graphite: var(--paper); --graphite-2: #EDEDEA; --sheet: #0F0F10;
   --on-dark-2: var(--ink-2); --csg-slate-light: var(--accent); --redline-on-dark: var(--accent);
   --rule-dark: 1px solid var(--linework-soft);
-  background: var(--paper); color: #16171A;
+  background: var(--paper); color: #0F0F10;
 }
 .visually-hidden {
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -204,7 +204,9 @@ html:not(.motion) :is([data-draw], .drawable) .dim .dim__label { opacity: 1; }
 .photo { border-radius: var(--radius-s); }
 .tile { border-radius: var(--radius); background: var(--sheet); position: relative; overflow: hidden; }
 .panel { border-radius: var(--radius); margin-inline: clamp(8px, 1vw, 16px); overflow: hidden; }
-.btn--solid::before { background: var(--yellow); }
+.btn--solid { background: var(--yellow); color: #0F0F10; border-color: var(--yellow); }
+.btn--solid::before { background: #0F0F10; }
+.btn--solid:hover { color: #fff !important; border-color: #0F0F10 !important; }
 .btn--solid:hover { color: var(--graphite); border-color: var(--yellow); }
 .btn--line::before { background: var(--graphite); }
 .btn--line:hover { color: var(--sheet); }
@@ -215,3 +217,7 @@ html:not(.motion) :is([data-draw], .drawable) .dim .dim__label { opacity: 1; }
 :focus-visible { outline: 3px solid #16171A; outline-offset: 3px; }
 .on-dark :focus-visible, .site-header.is-on-dark :focus-visible { outline-color: var(--yellow); }
 .mark { background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 92%, transparent 92%); padding-inline: .06em; }
+
+/* v5: yellow tag on photos */
+.tag { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; background: var(--yellow); color: #0F0F10; font-weight: 700; font-size: .875rem; line-height: 1; white-space: nowrap; }
+.tag--light { background: #fff; }

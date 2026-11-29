@@ -83,7 +83,14 @@ Check contrast for every text pairing (WCAG AA minimum). `--redline` on `--vellu
 - No drop shadows. Depth comes from 1px `--linework` rules and the `--sheet` / `--vellum` tonal step.
 - Layout grid: 12 columns, 1320px max, 24px gutters. Content is **left-aligned** throughout. Center alignment only appears inside dimension-line labels.
 
-### Look (v4 "materials", 30 Nov 2026: replaces v3)
+### Look (v5 "clean, photo-led", 30 Nov 2026: replaces v4)
+Client rated v4 4/10 but liked the portfolio rows. Asked what worked: real photos everywhere, clean and simple, yellow tags on photos. Disliked: the bento/drawing opening, stacking service cards, the pinned estimate numbers, the colours and font.
+- **Palette:** white `#FFFFFF`, soft grey `#F4F4F2`, near-black `#0F0F10`, secondary `#5F5F5C`; safety yellow `#FFC524` only for tags (`.tag`) and primary buttons.
+- **Type:** Plus Jakarta Sans (variable), headlines 700, tight.
+- **Home:** full-screen Atlanta video with a clean headline and three project cards with yellow value tags (the video eases into a rounded card on scroll) → services as a photo grid → the portfolio rows (kept from v4) → the record as a clean table with yellow difference tags → the 12 markets as photo tiles with yellow name tags → quote beside a photo → closing photo panel. Components in `src/components/v5/` (plus `v4/Rows.astro`).
+- Inner pages open with a big title, a lede and a wide rounded photo.
+
+### Look (v4 "materials", superseded by v5)
 The client rejected v3 too ("change the whole thing… fresh, latest, 100% unique"). v4 is a new concept, not a restyle:
 - **Palette from building materials:** concrete `#E6E3DC` page, white tiles `#FAF9F6`, charcoal `#16171A`, safety yellow `#FFC524` (backgrounds, marks, highlights; never small text on light). Secondary text `#57544D`.
 - **Type:** Bricolage Grotesque (variable), headlines weight 680, tight.

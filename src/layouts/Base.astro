@@ -4,7 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { firm } from '../data/site';
 import { media } from '../lib/media';
-import fontLatin from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2?url';
+import fontLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 
 interface Props { title: string; description: string; ogImage?: string }
 const { title, description, ogImage = media('atlanta-aerial-cityscape.jpg') } = Astro.props;
@@ -35,7 +35,7 @@ const jsonLd = {
     <meta name="robots" content="noindex, nofollow" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#E6E3DC" />
+    <meta name="theme-color" content="#FFFFFF" />
     <link rel="preload" href={fontLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" sizes="32x32" href={media('favicon.png')} />
     <link rel="icon" type="image/png" sizes="64x64" href={media('favicon-retina.png')} />

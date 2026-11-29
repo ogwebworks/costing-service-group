@@ -96,3 +96,7 @@ Client feedback on v2: "the layout is not good at all… fonts and colors need u
 
 Client asked for a completely new design and layout. New palette (concrete, charcoal, safety yellow), Bricolage Grotesque, rounded tiles, floating pill header, new home composition (bento with cursor lens, stacking service cards, drifting project rows, yellow quote panel), inner pages open on a title tile plus a yellow tile.
 **Checked:** home 1440×900 every screen and 390×844; inner pages at 1440; the lens with a pointer. axe: 0 serious issues after raising the quote's unlit words to 0.5 opacity on yellow; one moderate heading-order note from lazily revealed section titles. Fixed a non-rectangular grid-areas bug in the bento and re-sized the footer wordmark for the new font.
+
+## 2026-11-30: v5, clean and photo-led
+
+Built around what the client liked in v4's portfolio rows. Checked home at 1440 (every screen) and 390, services at 1440. axe: no serious issues on home, services, projects or about (one moderate heading-order note from a lazily revealed section title). Hero kicker changed to two tags after its plain text failed contrast over the bright sky.

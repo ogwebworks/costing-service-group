@@ -1,0 +1,27 @@
+---
+/** v5: client quote, clean, with a photo. */
+import { quote } from '../../data/site';
+import { img } from '../../lib/media';
+const photo = img('home-testimonial-bkg.jpg', { maxWidth: 1400 });
+---
+<section class="q5" aria-labelledby="q5-title">
+  <h2 id="q5-title" class="visually-hidden">What a client said</h2>
+  <div class="q5__photo photo" data-zoom="1.2">
+    <img src={photo.src} srcset={photo.srcset} sizes="(min-width: 900px) 45vw, 100vw" width={photo.width} height={photo.height} alt="Binghamton Intermodal transit station at night" loading="lazy" decoding="async" />
+    <span class="tag q5__tag">1% difference</span>
+  </div>
+  <figure class="q5__fig">
+    <blockquote class="q5__text display" data-reveal="lines"><p>“{quote.text}”</p></blockquote>
+    <figcaption class="q5__cite" data-fade><strong>{quote.name}</strong><span>{quote.role}, {quote.org}</span></figcaption>
+  </figure>
+</section>
+
+<style>
+  .q5 { padding: var(--section) var(--edge) 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 96px); align-items: center; }
+  .q5__photo { aspect-ratio: 4 / 5; border-radius: var(--radius); }
+  .q5__tag { position: absolute; left: 16px; bottom: 16px; font-size: 1rem; padding: 10px 16px; }
+  .q5__text { font-size: clamp(1.9rem, 1rem + 2.8vw, 4rem); line-height: 1.08; letter-spacing: -0.035em; }
+  .q5__cite { margin-top: 32px; display: grid; gap: 2px; color: var(--ink-2); }
+  .q5__cite strong { color: var(--graphite); }
+  @media (max-width: 860px) { .q5 { grid-template-columns: 1fr; } .q5__photo { aspect-ratio: 3 / 2; } }
+</style>

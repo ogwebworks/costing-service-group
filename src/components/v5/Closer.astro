@@ -1,0 +1,31 @@
+---
+/** v5: closing call to action over a photo. */
+import { firm } from '../../data/site';
+import { img } from '../../lib/media';
+const photo = img('boyd-elementary-school-banner.jpg', { maxWidth: 2048 });
+---
+<section class="c5" data-header-theme="dark" aria-labelledby="c5-title">
+  <div class="c5__frame photo" data-zoom="1.2">
+    <img src={photo.src} srcset={photo.srcset} sizes="100vw" width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async" />
+    <div class="c5__shade" aria-hidden="true"></div>
+    <div class="c5__body">
+      <h2 id="c5-title" class="c5__title display" data-reveal="lines">Send us the drawings.</h2>
+      <p data-fade>Concept sketches or a full set. Two senior estimators check every number. No appointment needed.</p>
+      <div class="c5__actions">
+        <a class="btn btn--solid" href="/contact/" data-magnetic><span>Get an estimate</span></a>
+        <a class="btn btn--ghost-light" href={firm.phoneHref}><span>Call {firm.phone}</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .c5 { padding: var(--section) clamp(8px, 1vw, 16px) 0; }
+  .c5__frame { min-height: min(86svh, 820px); border-radius: var(--radius); color: #fff; display: flex; align-items: flex-end; }
+  .c5__frame img { position: absolute; inset: 0; }
+  .c5__shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgb(15 15 16 / .82), rgb(15 15 16 / .1) 65%); }
+  .c5__body { position: relative; padding: clamp(28px, 5vw, 80px); display: grid; gap: 22px; max-width: 46rem; }
+  .c5__body p { color: rgb(255 255 255 / .86); font-size: 1.125rem; }
+  .c5__title { font-size: var(--step-6); }
+  .c5__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+</style>

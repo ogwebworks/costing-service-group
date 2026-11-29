@@ -1,0 +1,45 @@
+---
+/** v5: services as a clean photo grid. */
+import { img } from '../../lib/media';
+const items = [
+  { name: 'Estimating', text: 'From a concept budget to a full construction-document estimate.', file: 'blueprints-on-table.jpg', alt: 'People marking up construction drawings on a table' },
+  { name: 'Cost control', text: 'We track cost against budget as the design develops.', file: 'brochure-estimators.jpg', alt: 'Two estimators reviewing a drawing on a monitor' },
+  { name: 'Value engineering', text: 'Savings ideas that keep the design intent, priced side by side.', file: 'services-header-grady.jpg', alt: 'Grady Memorial Hospital shown half as a drawing and half as a photograph' },
+  { name: 'Change orders', text: 'An independent check that a change is priced fairly.', file: 'brochure-site-visit.jpg', alt: 'People in hard hats looking up at a building under construction' },
+  { name: 'Expert witness', text: 'Impartial cost analysis and testimony for disputes.', file: 'gsu-law-school.jpg', alt: 'Georgia State University School of Law, Atlanta' },
+  { name: 'Cost planning', text: 'Budgets set before design starts, from comparable projects.', file: 'delta-crown-room.jpg', alt: 'Delta Air Lines Crown Room lounge' },
+].map((s) => ({ ...s, photo: img(s.file, { maxWidth: 1000 }) }));
+---
+<section class="sv" aria-labelledby="sv-title">
+  <header class="sv__head">
+    <h2 id="sv-title" class="sv__title display" data-reveal="lines">What we do</h2>
+    <a class="btn btn--line" href="/services/"><span>All services</span></a>
+  </header>
+  <ul class="sv__grid" role="list">
+    {items.map((s, i) => (
+      <li class:list={['svc5', { 'svc5--big': i === 0 }]} data-fade data-fade-delay={(i % 3) * 90}>
+        <a href="/services/" class="svc5__link" data-cursor="Open">
+          <div class="svc5__photo photo" data-zoom="1.15">
+            <img src={s.photo.src} srcset={s.photo.srcset} sizes="(min-width: 900px) 33vw, 100vw" width={s.photo.width} height={s.photo.height} alt={s.alt} loading="lazy" decoding="async" />
+          </div>
+          <h3 class="svc5__name">{s.name}</h3>
+          <p class="svc5__text">{s.text}</p>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .sv { padding: var(--section) var(--edge) 0; }
+  .sv__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: clamp(32px, 4vw, 56px); }
+  .sv__title { font-size: var(--step-6); }
+  .sv__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 3vw, 44px) clamp(14px, 1.6vw, 24px); }
+  .svc5__link { display: block; text-decoration: none; }
+  .svc5__photo { aspect-ratio: 4 / 3; border-radius: var(--radius); }
+  .svc5__name { margin-top: 16px; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; }
+  .svc5__text { margin-top: 6px; color: var(--ink-2); font-size: 1rem; max-width: 34ch; }
+  .svc5__link:hover .svc5__name { text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 4px; text-underline-offset: 6px; }
+  @media (max-width: 900px) { .sv__grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .sv__grid { grid-template-columns: 1fr; } .sv__head { flex-direction: column; align-items: flex-start; } }
+</style>

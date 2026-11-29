@@ -4,31 +4,32 @@
  * that states a real measure for the page (e.g. "27 projects").
  */
 import DimensionLine from './DimensionLine.astro';
-interface Props { title: string; lede?: string; measure?: string; id?: string }
-const { title, lede, measure, id = 'page-title' } = Astro.props;
+interface Props { title: string; lede?: string; measure?: string; id?: string; photo?: string; photoAlt?: string }
+const { title, lede, id = 'page-title', photo, photoAlt = '' } = Astro.props;
+import { img } from '../lib/media';
+const ph = photo ? img(photo, { maxWidth: 2048 }) : null;
 ---
 <header class="ph">
   <div class="ph__inner">
-    <div class="tile ph__main">
-      <h1 id={id} class="ph__title display" data-reveal="lines" data-reveal-on="intro">{title}</h1>
-      {measure && <div class="ph__dim" data-draw><DimensionLine label={measure} knock="var(--sheet)" /></div>}
-    </div>
-    <div class="tile ph__side">
+    <h1 id={id} class="ph__title display" data-reveal="lines" data-reveal-on="intro">{title}</h1>
+    <div class="ph__side">
       {lede && <p class="ph__lede" data-fade>{lede}</p>}
       <slot />
     </div>
   </div>
+  {ph && (
+    <div class="ph__photo photo" data-zoom="1.15">
+      <img src={ph.src} srcset={ph.srcset} sizes="100vw" width={ph.width} height={ph.height} alt={photoAlt} fetchpriority="high" decoding="async" />
+    </div>
+  )}
 </header>
 
 <style>
-  .ph { padding: 88px clamp(8px, 1vw, 16px) clamp(8px, 1vw, 16px); }
-  .ph__inner { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(8px, .8vw, 12px); min-height: min(62svh, 620px); }
-  .ph__main { padding: clamp(24px, 3vw, 48px); display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+  .ph { padding: clamp(128px, 18vh, 180px) var(--edge) clamp(40px, 5vw, 72px); }
+  .ph__inner { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 24px 48px; align-items: end; }
   .ph__title { font-size: var(--step-7); max-width: 12ch; }
-  .ph__side { background: var(--yellow); padding: clamp(24px, 3vw, 40px); display: flex; flex-direction: column; justify-content: flex-end; gap: 24px; }
-  .ph__lede { font-size: var(--step-1); line-height: 1.3; letter-spacing: -0.01em; max-width: 22ch; }
-  @media (max-width: 860px) {
-    .ph__inner { grid-template-columns: 1fr; min-height: 0; }
-    .ph__main { min-height: 38svh; }
-  }
+  .ph__side { display: grid; gap: 20px; justify-items: start; padding-bottom: .5em; }
+  .ph__lede { font-size: var(--step-1); line-height: 1.35; color: var(--ink-2); max-width: 26ch; }
+  .ph__photo { margin-top: clamp(32px, 4vw, 56px); aspect-ratio: 21 / 9; border-radius: var(--radius); }
+  @media (max-width: 860px) { .ph__inner { grid-template-columns: 1fr; } .ph__photo { aspect-ratio: 4 / 3; } }
 </style>

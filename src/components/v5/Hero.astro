@@ -1,0 +1,124 @@
+---
+/**
+ * v5 opening: CSG's Atlanta video full screen, a clean headline, and three real projects
+ * with yellow tags. Scrolling eases the video into a rounded card.
+ */
+import { firm } from '../../data/site';
+import { projects } from '../../data/projects';
+import { img, media } from '../../lib/media';
+const poster = img('atlanta-aerial-cityscape.jpg', { maxWidth: 2048 });
+const picks = ['porsche-cars-north-america-headquarters', 'georgia-state-university-school-of-law', '1509']
+  .map((s) => projects.find((p) => p.slug === s)!)
+  .map((p) => ({ ...p, photo: img(p.image, { maxWidth: 480 }) }));
+---
+<section class="h5" data-h5 aria-labelledby="hero-title">
+  <div class="h5__media" data-h5-media>
+    <video class="h5__video" data-h5-video data-src={media('atlanta-aerial-720.mp4')} poster={poster.src} muted loop playsinline preload="none" aria-hidden="true"></video>
+    <div class="h5__shade" aria-hidden="true"></div>
+  </div>
+
+  <div class="h5__content" data-h5-content>
+    <p class="h5__kicker"><span class="tag">Since {firm.founded}</span><span class="tag tag--light">8,000+ projects</span></p>
+    <h1 id="hero-title" class="h5__title display" data-reveal="lines" data-reveal-on="intro">Know what it will cost before you build.</h1>
+    <div class="h5__row">
+      <div class="h5__copy">
+        <p class="h5__lede">Independent cost estimates for owners, architects and engineers. 8,000+ projects priced, from first sketch to final drawings.</p>
+        <div class="h5__actions">
+          <a class="btn btn--solid" href="/contact/" data-magnetic><span>Get an estimate</span></a>
+          <a class="btn btn--ghost-light" href="/projects/"><span>See our projects</span></a>
+        </div>
+      </div>
+      <ul class="h5__cards" role="list">
+        {picks.map((p, i) => (
+          <li class="h5card" style={`--i:${i}`}>
+            <a href={p.href} data-cursor="View">
+              <span class="h5card__photo"><img src={p.photo.src} width={p.photo.width} height={p.photo.height} alt={p.imageAlt} decoding="async" /></span>
+              <span class="tag h5card__tag">{p.valueLabel}</span>
+              <span class="h5card__name">{p.name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <button class="h5__pause" type="button" data-h5-pause aria-pressed="false" hidden>
+    <span class="h5__pause-icon" aria-hidden="true"></span><span data-h5-pause-label>Pause video</span>
+  </button>
+</section>
+
+<script>
+  import { gsap, reduce, ready, introDone } from '../../scripts/motion';
+  const root = document.querySelector<HTMLElement>('[data-h5]');
+  if (root) {
+    const video = root.querySelector<HTMLVideoElement>('[data-h5-video]')!;
+    const pause = root.querySelector<HTMLButtonElement>('[data-h5-pause]')!;
+    const label = root.querySelector<HTMLElement>('[data-h5-pause-label]')!;
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (!reduce && !nav.connection?.saveData) {
+      video.src = video.dataset.src!;
+      video.preload = 'auto';
+      video.play().then(() => { pause.hidden = false; }).catch(() => {});
+      let userPaused = false;
+      pause.addEventListener('click', () => {
+        userPaused = !userPaused;
+        if (userPaused) video.pause(); else video.play();
+        pause.setAttribute('aria-pressed', String(userPaused));
+        label.textContent = userPaused ? 'Play video' : 'Pause video';
+        root.classList.toggle('is-paused', userPaused);
+      });
+      new IntersectionObserver(([e]) => { if (userPaused) return; if (e.isIntersecting) video.play().catch(() => {}); else video.pause(); }).observe(root);
+    }
+    if (!reduce) {
+      const cards = root.querySelectorAll('.h5card');
+      gsap.set(cards, { y: 40, autoAlpha: 0 });
+      gsap.set(video, { scale: 1.12 });
+      introDone().then(() => {
+        gsap.to(video, { scale: 1, duration: 2.4, ease: 'expo.out' });
+        gsap.to(cards, { y: 0, autoAlpha: 1, duration: 1.1, ease: 'expo.out', stagger: 0.1, delay: 0.5 });
+      });
+      ready.then(() => {
+        gsap.to(root.querySelector('[data-h5-media]'), {
+          clipPath: 'inset(4% 2.5% 0% 2.5% round 28px)', ease: 'none',
+          scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true },
+        });
+        gsap.to(root.querySelector('[data-h5-content]'), {
+          yPercent: -18, autoAlpha: 0, ease: 'none',
+          scrollTrigger: { trigger: root, start: 'top top', end: '70% top', scrub: true },
+        });
+      });
+    }
+  }
+</script>
+
+<style>
+  .h5 { position: relative; height: 100svh; min-height: 640px; color: #fff; overflow: hidden; background: var(--paper); }
+  .h5__media { position: absolute; inset: 0; clip-path: inset(0% 0% 0% 0% round 0px); background: #0F0F10; }
+  .h5__video { width: 100%; height: 100%; object-fit: cover; }
+  .h5__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(15 15 16 / .35) 0%, rgb(15 15 16 / 0) 30%, rgb(15 15 16 / .15) 55%, rgb(15 15 16 / .78) 100%); }
+  .h5__content {
+    position: absolute; inset: auto var(--edge) clamp(28px, 5vh, 56px); display: grid; gap: clamp(20px, 3vh, 32px);
+  }
+  .h5__kicker { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: .9375rem; }
+  .h5__title { font-size: min(clamp(2.8rem, 1rem + 5.6vw, 7.4rem), 13vh); max-width: 13ch; }
+  .h5__row { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+  .h5__copy { display: grid; gap: 22px; max-width: 34rem; }
+  .h5__lede { font-size: clamp(1.05rem, .95rem + .4vw, 1.3rem); line-height: 1.5; color: rgb(255 255 255 / .86); }
+  .h5__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .h5__cards { display: flex; gap: 12px; }
+  .h5card a { display: block; position: relative; width: clamp(150px, 12vw, 200px); text-decoration: none; color: #fff; }
+  .h5card__photo { display: block; aspect-ratio: 4 / 5; border-radius: var(--radius-s); overflow: hidden; }
+  .h5card__photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease-out); }
+  .h5card a:hover img { transform: scale(1.07); }
+  .h5card__tag { position: absolute; left: 10px; top: 10px; }
+  .h5card__name { display: block; margin-top: 8px; font-size: .8125rem; font-weight: 600; line-height: 1.3; }
+  .h5__pause {
+    position: absolute; right: var(--edge); top: 96px; display: inline-flex; align-items: center; gap: 8px;
+    min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: rgb(15 15 16 / .55); color: #fff;
+    font-size: .8125rem; cursor: pointer; backdrop-filter: blur(8px);
+  }
+  .h5__pause-icon { width: 8px; height: 10px; border-inline: 2.5px solid currentColor; }
+  .h5.is-paused .h5__pause-icon { border: 0; width: 0; height: 0; border-left: 8px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+  @media (max-width: 1100px) { .h5__cards { display: none; } }
+  @media (max-width: 560px) { .h5__actions .btn { flex: 1 1 auto; } }
+</style>

@@ -1,0 +1,56 @@
+---
+/** v5: the estimate-vs-bid record as a clean, readable table. */
+import { ledger } from '../../data/site';
+import { usd } from '../../lib/format';
+const rows = ledger.map((r) => ({
+  ...r,
+  shown: (r.deviation >= 0 ? '+' : '−') + Math.abs(r.deviation).toFixed(1) + '%',
+  side: r.deviation >= 0 ? 'over' : 'under',
+}));
+---
+<section class="rc5" id="record" aria-labelledby="rc5-title">
+  <div class="rc5__head">
+    <h2 id="rc5-title" class="rc5__title display" data-reveal="lines">Eight estimates. Eight bids. All within 2%.</h2>
+    <p class="rc5__lede" data-fade>Our estimate next to the bid that came back, for eight projects. Four came in above the bid and four below.</p>
+  </div>
+  <div class="rc5__wrap">
+    <table class="rc5__table">
+      <caption class="visually-hidden">Our estimates compared with the bids received. Difference is (estimate − bid) ÷ bid.</caption>
+      <thead><tr><th scope="col">Project</th><th scope="col" class="num">Our estimate</th><th scope="col" class="num">Bid</th><th scope="col" class="num">Difference</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr data-fade>
+            <th scope="row"><span class="rc5__name">{r.project}</span><span class="rc5__loc">{[r.detail, r.location].filter(Boolean).join(', ')}</span></th>
+            <td class="num" data-label="Our estimate">{usd(r.estimate)}</td>
+            <td class="num" data-label="Bid">{usd(r.bid)}</td>
+            <td class="num" data-label="Difference"><span class="tag">{r.shown} {r.side}</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .rc5 { padding: var(--section) var(--edge) 0; }
+  .rc5__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 48px; align-items: end; margin-bottom: clamp(32px, 4vw, 56px); }
+  .rc5__title { font-size: var(--step-5); max-width: 16ch; }
+  .rc5__lede { color: var(--ink-2); font-size: 1.125rem; max-width: 36ch; }
+  .rc5__wrap { background: var(--sheet); border-radius: var(--radius); padding: clamp(12px, 2vw, 28px) clamp(16px, 2.6vw, 40px); }
+  .rc5__table { width: 100%; border-collapse: collapse; }
+  .rc5__table th, .rc5__table td { padding: 18px 12px; text-align: left; border-bottom: 1px solid var(--linework-soft); font-variant-numeric: tabular-nums; }
+  .rc5__table tbody tr:last-child > * { border-bottom: 0; }
+  .rc5__table thead th { font-size: .8125rem; font-weight: 600; color: var(--ink-2); }
+  .rc5__table .num { text-align: right; font-size: 1.125rem; font-weight: 600; }
+  .rc5__name { display: block; font-weight: 700; font-size: 1.125rem; }
+  .rc5__loc { display: block; color: var(--ink-2); font-size: .875rem; font-weight: 400; margin-top: 2px; }
+  @media (max-width: 760px) {
+    .rc5__head { grid-template-columns: 1fr; }
+    .rc5__table thead { display: none; }
+    .rc5__table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 16px 0; border-bottom: 1px solid var(--linework-soft); }
+    .rc5__table th, .rc5__table td { display: block; border: 0; padding: 0; text-align: left !important; }
+    .rc5__table th { grid-column: 1 / -1; }
+    .rc5__table td::before { content: attr(data-label); display: block; font-size: .75rem; color: var(--ink-2); font-weight: 500; }
+    .rc5__table td:last-child { grid-column: 1 / -1; }
+  }
+</style>

@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import Record from '../components/home/Record.astro';
-import Cta from '../components/home/Cta.astro';
+import Record from '../components/v5/Record.astro';
+import Cta from '../components/v5/Closer.astro';
 import { img } from '../lib/media';
 
 const services = [
@@ -34,6 +34,8 @@ const report = [
   description="Construction cost estimating, cost control, value engineering, cost-to-complete, expert witness and more, from concept to construction documents."
 >
   <PageHead
+    photo="blueprints-on-table.jpg"
+    photoAlt="People marking up construction drawings on a table"
     title="Services"
     lede="Cost answers at every stage of a project, from the first budget to the last change order."
     measure={`${services.length} services`}
@@ -58,7 +60,7 @@ const report = [
     </div>
   </section>
 
-  <Record variant="cards" />
+  <Record />
 
   <section class="report on-dark panel" data-header-theme="dark" aria-labelledby="report-title">
     <div class="report__grid">

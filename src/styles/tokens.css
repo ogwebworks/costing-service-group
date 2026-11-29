@@ -1,26 +1,26 @@
 :root {
-  /* Color (v4, "materials"): concrete, charcoal, safety yellow, white tiles */
-  --paper: #E6E3DC;            /* concrete: the page */
-  --vellum: #E6E3DC;
-  --sheet: #FAF9F6;            /* white tiles, cards, form */
-  --graphite: #16171A;         /* charcoal: type and dark tiles */
-  --ink: #16171A;
-  --graphite-2: #232428;       /* raised charcoal */
-  --yellow: #FFC524;           /* safety yellow: the accent (backgrounds, marks, never small text on light) */
-  --accent: #16171A;           /* links and focus stay charcoal on light surfaces */
-  --csg-slate: #16171A;
-  --csg-slate-light: #FFC524;  /* accent on charcoal */
-  --redline: #16171A;          /* variance figures: charcoal on light, yellow marks behind */
+  /* Color (v5, clean and photo-led): white, near-black, soft grey; yellow only for tags and buttons */
+  --paper: #FFFFFF;
+  --vellum: #FFFFFF;           /* page */
+  --sheet: #F4F4F2;            /* soft grey sections, cards, form */
+  --graphite: #0F0F10;         /* type, dark sections */
+  --ink: #0F0F10;
+  --graphite-2: #1E1E20;
+  --yellow: #FFC524;           /* tags and primary buttons only */
+  --accent: #0F0F10;
+  --csg-slate: #0F0F10;
+  --csg-slate-light: #FFC524;
+  --redline: #0F0F10;
   --redline-on-dark: #FFC524;
-  --linework: #A9A59C;
-  --linework-soft: #D2CEC5;
-  --ink-2: #57544D;            /* secondary text on concrete (5.6:1) */
-  --on-dark-2: #AEADA8;        /* secondary text on charcoal */
-  --radius: 28px;              /* tiles and panels */
-  --radius-s: 16px;
+  --linework: #BDBDBA;
+  --linework-soft: #E6E6E3;
+  --ink-2: #5F5F5C;            /* secondary text on white (6.4:1) */
+  --on-dark-2: #B3B3AF;
+  --radius: 20px;
+  --radius-s: 14px;
 
   /* Type: one variable family, personality from the width axis (62–125) */
-  --font: "Bricolage Grotesque Variable", "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --font: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
   --wide: 125%;
   --normal: 100%;
   --narrow: 75%;

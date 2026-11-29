@@ -1,0 +1,37 @@
+---
+/** v5: the twelve markets as photo tiles with yellow tags. Cropped 2.3:1 away from the burned-in labels. */
+import { sectors } from '../../data/site';
+import { img } from '../../lib/media';
+const tiles = sectors.map((s) => ({ ...s, photo: img(s.file, { maxWidth: 800 }) }));
+---
+<section class="sc5" aria-labelledby="sc5-title">
+  <header class="sc5__head">
+    <h2 id="sc5-title" class="sc5__title display" data-reveal="lines">From fire stations to stadiums.</h2>
+    <p class="sc5__lede" data-fade>Twelve markets, one team of estimators.</p>
+  </header>
+  <ul class="sc5__grid" role="list">
+    {tiles.map((t, i) => (
+      <li class="sc5__tile" data-fade data-fade-delay={(i % 3) * 80}>
+        <div class="photo sc5__photo">
+          <img src={t.photo.src} srcset={t.photo.srcset} sizes="(min-width: 900px) 33vw, 100vw" width={t.photo.width} height={t.photo.height} alt="" loading="lazy" decoding="async" style={`object-position:50% ${t.keep === 'top' ? '0%' : '100%'}`} />
+        </div>
+        <span class="tag sc5__tag">{t.name}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .sc5 { padding: var(--section) var(--edge) 0; }
+  .sc5__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: clamp(32px, 4vw, 56px); }
+  .sc5__title { font-size: var(--step-5); max-width: 13ch; }
+  .sc5__lede { color: var(--ink-2); font-size: 1.125rem; }
+  .sc5__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 16px); }
+  .sc5__tile { position: relative; }
+  .sc5__photo { aspect-ratio: 2.3 / 1; border-radius: var(--radius-s); }
+  .sc5__photo img { transition: transform 1s var(--ease-out); }
+  .sc5__tile:hover .sc5__photo img { transform: scale(1.06); }
+  .sc5__tag { position: absolute; left: 12px; bottom: 12px; }
+  @media (max-width: 900px) { .sc5__grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .sc5__grid { grid-template-columns: 1fr; } }
+</style>
