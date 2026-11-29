@@ -1,65 +1,74 @@
 ---
 import { firm, services } from '../data/site';
 import { media, mediaEntry } from '../lib/media';
-const logo = mediaEntry('csg-logo-small.png');
+const year = new Date().getFullYear();
 const badges = [
   ['wbenc.png', 'WBENC certified women’s business enterprise'],
   ['aspe.png', 'ASPE Certified Professional Estimator seal'],
   ['leed-green.png', 'LEED Green Associate'],
 ].map(([file, alt]) => ({ ...mediaEntry(file), alt }));
-const year = new Date().getFullYear();
 ---
-<footer class="footer">
+<footer class="footer on-dark" data-header-theme="dark">
   <div class="wrap">
-    <div class="footer__block">
-      <div class="fc fc--brand">
-        <img src={media(logo.file)} alt="Costing Services Group, Inc." width={logo.width} height={logo.height} loading="lazy" />
-        <p>Construction cost estimating since {firm.founded}.</p>
+    <div class="footer__grid">
+      <div class="fc fc--lead">
+        <p class="fc__lead">If you can build it, we can estimate it.</p>
+        <a class="dimlink" href="/contact/">Send us your drawings</a>
       </div>
       <div class="fc">
-        <h2 class="data">Office</h2>
+        <h2 class="fc__h data">Office</h2>
         <p>{firm.address[0]}<br />{firm.address[1]}</p>
-        <a href={firm.mapHref}>Open in Maps</a>
+        <a class="fc__link" href={firm.mapHref}>Open in Maps</a>
       </div>
       <div class="fc">
-        <h2 class="data">Talk to an estimator</h2>
-        <p><a href={firm.phoneHref}>{firm.phone}</a><br /><a href={`mailto:${firm.email}`}>{firm.email}</a></p>
-        <p class="fc__hours">{firm.hours.map(([d, h]) => <span>{d} {h}</span>)}</p>
+        <h2 class="fc__h data">Talk to an estimator</h2>
+        <p><a class="fc__link" href={firm.phoneHref}>{firm.phone}</a><br /><a class="fc__link" href={`mailto:${firm.email}`}>{firm.email}</a></p>
+        <p class="fc__muted">{firm.hours.map(([d, h]) => <span>{d} {h}<br /></span>)}</p>
       </div>
-      <div class="fc fc--services">
-        <h2 class="data">Services</h2>
-        <ul role="list">{services.slice(0, 6).map((s) => <li><a href="/services/">{s}</a></li>)}</ul>
+      <div class="fc">
+        <h2 class="fc__h data">Services</h2>
+        <ul role="list" class="fc__list">{services.slice(0, 6).map((s) => <li><a class="fc__link" href="/services/">{s}</a></li>)}</ul>
       </div>
-      <div class="fc fc--badges">
-        <h2 class="data">Certified &amp; affiliated</h2>
+      <div class="fc">
+        <h2 class="fc__h data">Certified &amp; affiliated</h2>
         <ul role="list" class="badges">
           {badges.map((b) => <li><img src={media(b.file)} alt={b.alt} width={b.width} height={b.height} loading="lazy" /></li>)}
         </ul>
       </div>
     </div>
-    <p class="footer__fine data">
-      © {year} {firm.legalName} Concept redesign prepared for review. Not the official CSG website.
-    </p>
+  </div>
+
+  <p class="footer__word display" data-reveal="stretch" aria-hidden="true">Costing Services Group</p>
+
+  <div class="wrap footer__fine data">
+    <span>© {year} {firm.legalName}</span>
+    <span>Concept redesign prepared for review. Not the official CSG website.</span>
   </div>
 </footer>
 
 <style>
-  .footer { padding-block: 56px 32px; background: var(--vellum); border-top: var(--rule); }
-  .footer__block {
-    display: grid; grid-template-columns: 1.3fr 1fr 1.2fr 1.3fr 1fr;
-    gap: 1px; background: var(--graphite); border: 1.5px solid var(--graphite);
+  .footer { background: var(--ink); padding-top: clamp(72px, 9vw, 128px); overflow: hidden; }
+  .footer__grid { display: grid; grid-template-columns: 1.6fr 1fr 1.2fr 1.3fr 1fr; gap: clamp(24px, 3vw, 48px); }
+  .fc { display: grid; gap: 12px; align-content: start; font-size: 1rem; color: var(--sheet); }
+  .fc__h { font-size: .8125rem; font-weight: 500; color: var(--on-dark-2); margin: 0 0 4px; }
+  .fc__lead { font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem); font-weight: 650; font-variation-settings: "wdth" 115; line-height: 1.1; letter-spacing: -0.01em; max-width: 14ch; }
+  .fc__link { text-decoration: none; }
+  .fc__link:hover { text-decoration: underline; }
+  .fc__muted { color: var(--on-dark-2); font-size: .9375rem; }
+  .fc__list { display: grid; gap: 6px; font-size: .9375rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .badges li { background: var(--sheet); padding: 8px; display: grid; place-items: center; height: 64px; }
+  .badges img { height: 46px; width: auto; }
+
+  .footer__word {
+    font-size: calc((100vw - 2 * var(--edge)) / 13.7); color: var(--sheet); white-space: nowrap; max-width: none;
+    margin: clamp(64px, 9vw, 120px) 0 0; padding-inline: var(--edge); line-height: .9; letter-spacing: -0.045em;
   }
-  .fc { background: var(--sheet); padding: 20px 20px 24px; display: grid; gap: 10px; align-content: start; font-size: 1rem; }
-  .fc h2 { font-size: .8125rem; font-weight: 500; color: var(--ink-2); margin: 0; }
-  .fc a { text-decoration: none; }
-  .fc a:hover { text-decoration: underline; }
-  .fc--brand img { width: 180px; height: auto; }
-  .fc--brand p { color: var(--ink-2); }
-  .fc__hours { display: grid; color: var(--ink-2); font-size: .9375rem; }
-  .fc--services ul { display: grid; gap: 4px; font-size: .9375rem; }
-  .badges { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-  .badges img { height: 48px; width: auto; }
-  .footer__fine { margin-top: 20px; color: var(--ink-2); font-size: .875rem; max-width: none; }
-  @media (max-width: 1100px) { .footer__block { grid-template-columns: 1fr 1fr; } .fc--brand { grid-column: 1 / -1; } }
-  @media (max-width: 560px) { .footer__block { grid-template-columns: 1fr; } }
+  .footer__fine {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px;
+    padding-block: 28px 32px; margin-top: 28px; border-top: var(--rule-dark); color: var(--on-dark-2); font-size: .875rem;
+  }
+
+  @media (max-width: 1100px) { .footer__grid { grid-template-columns: 1fr 1fr; } .fc--lead { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .footer__grid { grid-template-columns: 1fr; } .footer__word { font-size: 12.5vw; white-space: normal; text-wrap: balance; } }
 </style>

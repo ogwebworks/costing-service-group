@@ -10,7 +10,7 @@ const links = [
 ];
 const path = Astro.url.pathname;
 ---
-<header class="site-header">
+<header class="site-header" data-site-header>
   <div class="site-header__bar">
     <a class="brand" href="/" aria-label="Costing Services Group, home">
       <img src={media(logo.file)} alt="" width={logo.width} height={logo.height} />
@@ -18,58 +18,116 @@ const path = Astro.url.pathname;
     <nav class="nav" aria-label="Main">
       <ul role="list">
         {links.map(([label, href]) => (
-          <li><a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a></li>
+          <li><a class="nav__link" href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a></li>
         ))}
       </ul>
     </nav>
     <div class="site-header__actions">
       <a class="phone data" href={firm.phoneHref}>{firm.phone}</a>
-      <a class="btn btn--solid site-header__cta" href="/contact/">Send drawings</a>
+      <a class="btn btn--solid site-header__cta" href="/contact/" data-magnetic><span>Send drawings</span></a>
     </div>
-    <details class="menu">
-      <summary aria-label="Menu"><span></span><span></span></summary>
-      <div class="menu__panel">
-        <ul role="list">
-          {links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}
-        </ul>
-        <a class="phone data" href={firm.phoneHref}>{firm.phone}</a>
-      </div>
-    </details>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-btn>
+      <span class="menu-btn__bars" aria-hidden="true"><i></i><i></i></span>
+      <span class="visually-hidden">Menu</span>
+    </button>
+  </div>
+  <div class="menu on-dark" id="site-menu" data-menu hidden>
+    <ul role="list" class="menu__links">
+      <li><a href="/">Home</a></li>
+      {links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}
+    </ul>
+    <div class="menu__contact">
+      <a class="data" href={firm.phoneHref}>{firm.phone}</a>
+      <a href={`mailto:${firm.email}`}>{firm.email}</a>
+    </div>
   </div>
 </header>
 
-<style>
-  .site-header { position: sticky; top: 0; z-index: 50; background: rgba(233, 237, 234, .92); backdrop-filter: blur(10px); border-bottom: var(--rule); }
-  .site-header__bar {
-    display: flex; align-items: center; gap: 40px; height: 76px;
-    padding-inline: max(var(--gutter), (100vw - var(--max)) / 2);
+<script>
+  import { gsap } from 'gsap';
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  if (btn && menu) {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const setOpen = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      document.documentElement.classList.toggle('menu-open', open);
+      if (open) {
+        menu.hidden = false;
+        window.__lenis?.stop();
+        if (!calm) gsap.from(menu.querySelectorAll('.menu__links a, .menu__contact a'), { yPercent: 100, opacity: 0, duration: 0.8, ease: 'expo.out', stagger: 0.05 });
+        menu.querySelector('a')?.focus();
+      } else {
+        menu.hidden = true;
+        window.__lenis?.start();
+      }
+    };
+    btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { setOpen(false); btn.focus(); } });
+    menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) setOpen(false); });
   }
-  .brand img { height: 46px; width: auto; }
-  .nav ul { display: flex; gap: 32px; }
-  .nav a { text-decoration: none; font-weight: 500; font-size: 1rem; padding: 6px 0; border-bottom: 1px solid transparent; }
-  .nav a:hover, .nav a[aria-current='page'] { border-bottom-color: currentColor; }
-  .site-header__actions { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+</script>
+
+<style>
+  .site-header {
+    position: fixed; inset: 0 0 auto 0; z-index: 100; color: var(--graphite);
+    transition: transform .6s var(--ease-out), background-color .4s, color .4s, border-color .4s;
+    border-bottom: 1px solid transparent;
+  }
+  .site-header.is-scrolled { background: rgba(233, 237, 234, .82); backdrop-filter: blur(14px) saturate(1.2); border-bottom-color: rgba(143, 154, 157, .45); }
+  .site-header.is-on-dark { color: var(--sheet); }
+  .site-header.is-on-dark.is-scrolled { background: rgba(20, 27, 32, .62); border-bottom-color: rgba(157, 179, 214, .18); }
+  .site-header.is-hidden:not(:focus-within) { transform: translateY(-101%); }
+  :global(html.menu-open) .site-header { transform: none; color: var(--sheet); background: var(--ink); }
+
+  .site-header__bar {
+    display: flex; align-items: center; gap: clamp(24px, 3vw, 48px); height: 80px;
+    padding-inline: var(--edge);
+  }
+  .brand img { height: 48px; width: auto; transition: filter .4s; }
+  .site-header.is-on-dark .brand img, :global(html.menu-open) .brand img { filter: brightness(0) invert(1); }
+
+  .nav ul { display: flex; gap: clamp(20px, 2.4vw, 40px); }
+  .nav__link { position: relative; text-decoration: none; font-weight: 500; font-size: 1rem; padding: 8px 0; }
+  .nav__link::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px; background: currentColor;
+    transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease-out);
+  }
+  .nav__link::before {
+    content: ""; position: absolute; left: 0; bottom: -2px; width: 1px; height: 9px; background: currentColor;
+    transform: scaleY(0); transition: transform .3s var(--ease-out) .25s;
+  }
+  .nav__link:hover::after, .nav__link[aria-current='page']::after { transform: scaleX(1); }
+  .nav__link:hover::before, .nav__link[aria-current='page']::before { transform: scaleY(1); }
+
+  .site-header__actions { margin-left: auto; display: flex; align-items: center; gap: 22px; }
   .phone { text-decoration: none; font-weight: 600; font-size: 1.0625rem; }
   .phone:hover { text-decoration: underline; }
-  .site-header__cta { --h: 44px; }
+  .site-header__cta { --h: 46px; }
+  .site-header.is-on-dark .site-header__cta { background: var(--sheet); color: var(--graphite); border-color: var(--sheet); }
+  .site-header.is-on-dark .site-header__cta::before { background: var(--csg-slate-light); }
 
-  .menu { display: none; margin-left: auto; }
-  .menu summary { list-style: none; width: 44px; height: 44px; display: grid; place-content: center; gap: 6px; cursor: pointer; }
-  .menu summary::-webkit-details-marker { display: none; }
-  .menu summary span { display: block; width: 22px; height: 1.5px; background: var(--graphite); transition: transform .2s; }
-  .menu[open] summary span:first-child { transform: translateY(3.75px) rotate(45deg); }
-  .menu[open] summary span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
-  .menu__panel {
-    position: absolute; left: 0; right: 0; top: 76px; background: var(--vellum); border-bottom: var(--rule);
-    padding: 16px var(--gutter) 28px; display: grid; gap: 20px;
+  .menu-btn { display: none; margin-left: auto; width: 48px; height: 48px; background: none; border: 0; cursor: pointer; }
+  .menu-btn__bars { display: grid; gap: 7px; width: 26px; margin: auto; }
+  .menu-btn__bars i { display: block; height: 1.5px; background: currentColor; transition: transform .45s var(--ease-out); }
+  .menu-btn[aria-expanded='true'] .menu-btn__bars i:first-child { transform: translateY(4.25px) rotate(45deg); }
+  .menu-btn[aria-expanded='true'] .menu-btn__bars i:last-child { transform: translateY(-4.25px) rotate(-45deg); }
+
+  .menu {
+    position: fixed; inset: 80px 0 0 0; background: var(--ink); padding: 40px var(--gutter) 48px;
+    display: flex; flex-direction: column; justify-content: space-between; overflow: auto;
   }
-  .menu:not([open]) .menu__panel { display: none; }
-  .menu__panel a { text-decoration: none; font-size: 1.5rem; font-stretch: 125%; font-weight: 650; display: block; padding: 6px 0; }
-  .menu__panel .phone { font-size: 1.25rem; font-stretch: 75%; }
+  .menu[hidden] { display: none; }
+  .menu__links { display: grid; gap: 6px; }
+  .menu__links li { overflow: hidden; }
+  .menu__links a { display: block; text-decoration: none; font-size: clamp(2.4rem, 11vw, 4rem); font-weight: 720; font-variation-settings: "wdth" 125; letter-spacing: -0.03em; line-height: 1.05; }
+  .menu__contact { display: grid; gap: 10px; font-size: 1.125rem; }
+  .menu__contact a { text-decoration: none; display: block; }
+  .menu__contact .data { font-size: 1.5rem; font-weight: 600; }
 
-  @media (max-width: 960px) {
+  @media (max-width: 1020px) {
     .nav, .site-header__actions { display: none; }
-    .menu { display: block; }
-    .brand img { height: 40px; }
+    .menu-btn { display: block; }
+    .brand img { height: 42px; }
   }
 </style>

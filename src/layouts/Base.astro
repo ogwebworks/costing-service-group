@@ -5,8 +5,8 @@ import Footer from '../components/Footer.astro';
 import { firm } from '../data/site';
 import { media } from '../lib/media';
 
-interface Props { title: string; description: string; }
-const { title, description } = Astro.props;
+interface Props { title: string; description: string; ogImage?: string }
+const { title, description, ogImage = media('atlanta-aerial-cityscape.jpg') } = Astro.props;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -34,20 +34,52 @@ const jsonLd = {
     <meta name="robots" content="noindex, nofollow" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#E9EDEA" />
+    <meta name="theme-color" content="#141B20" />
     <link rel="icon" type="image/png" sizes="32x32" href={media('favicon.png')} />
     <link rel="icon" type="image/png" sizes="64x64" href={media('favicon-retina.png')} />
     <link rel="apple-touch-icon" href={media('favicon-ipad-retina.png')} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={media('atlanta-aerial-cityscape.jpg')} />
-    <link rel="preload" as="image" href={media('atlanta-aerial-cityscape.jpg')} fetchpriority="high" />
+    <meta property="og:image" content={ogImage} />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        d.classList.add('motion');
+        try { if (!sessionStorage.getItem('csg-intro')) d.classList.add('intro-pending'); } catch (e) {}
+      })();
+    </script>
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+
+    <div class="intro" aria-hidden="true">
+      <span class="intro__line intro__line--t"></span>
+      <span class="intro__line intro__line--r"></span>
+      <span class="intro__line intro__line--b"></span>
+      <span class="intro__line intro__line--l"></span>
+      <span class="intro__corner intro__corner--tl">Costing Services Group, Inc.</span>
+      <span class="intro__corner intro__corner--br">33.749° N, 84.388° W</span>
+      <div class="intro__mark">
+        <div class="intro__count">000</div>
+        <div class="intro__label">Setting up the drawing</div>
+      </div>
+    </div>
+
+    <div class="cursor" aria-hidden="true">
+      <span class="cursor__cross"></span>
+      <span class="cursor__xy"></span>
+      <span class="cursor__follow"><span class="cursor__ring"><span class="cursor__label"></span></span></span>
+    </div>
+
     <Header />
-    <main id="main"><slot /></main>
+    <main id="main" tabindex="-1"><slot /></main>
     <Footer />
+
+    <script>
+      import { initMotion } from '../scripts/motion';
+      initMotion();
+    </script>
   </body>
 </html>
