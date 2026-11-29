@@ -79,3 +79,9 @@ Client feedback on v1: "very low quality… no uniqueness or freshness… no mot
 **Known limits**
 - The contact form has no backend: it opens the visitor's email app with the details filled in (the form says so).
 - Mobile performance stays below 95: the price of the motion on throttled phones.
+
+**Live check** (Cloudflare build of a50e08b, in a real Chrome with a GPU, 1373×689 window)
+- Home serves the v2 build: hero WebGL on, the 720p video playing through the filter, pause button shown, font preloaded, CSS inlined, `noindex` present, no console errors after scrolling the whole page, no horizontal overflow.
+- `/projects/`, two project pages, `/services/`, `/about/`, `/contact/`, the brochure PDF and a build-time WebP all return 200; an unknown URL returns 404.
+- Found on that short window: the record's axis labels were cut off at the bottom. Fixed in 6fcb1b4 (stages size their type by viewport height; the process photo no longer stretches its rows) and checked at 1366×600, 1373×689, 1280×720, 1024×768, 768×1024, 1440×900 and 1920×1080.
+- A 70-second walkthrough video was recorded with Playwright for the client review.
