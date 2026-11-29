@@ -3,6 +3,7 @@
   "notes": [
     "URLs point to the full-size originals (WordPress resized copies such as -800x800 were resolved to the original upload).",
     "kb = file size reported by CSG’s server; width/height measured from the downloaded originals.",
+    "Entries with \"derived\": true were made from CSG files in this repo (compressed video, brochure cover render, photos embedded in the brochure PDF). They are committed and never downloaded.",
     "Broken on the live site, so not included: the About, Services, Projects and Contact page header photos were hosted in an Amazon S3 bucket (\"costing-services-group\") that no longer exists (NoSuchBucket); plus nothing.gif (placeholder), CSG-Logo-and-Tag-432x144-2.png, 20110928_BCD_Image-for-CSG.jpg and College-of-Law-Building-Front.jpg, which all return 404.",
     "Images, video and text belong to Costing Services Group and its photographers (Grady photo: Erik Meadows Photography; hero video: licensed stock)."
   ],
@@ -731,6 +732,66 @@
       "project": "ups-it-campus",
       "width": 1500,
       "height": 900
+    },
+    {
+      "group": "hero",
+      "file": "atlanta-aerial-720.mp4",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/043694753-atlanta-aerial-cityscape-freew.mp4",
+      "kb": 1664,
+      "width": 1280,
+      "height": 720,
+      "pages": 0,
+      "alt": "",
+      "note": "Web version of the hero video: 1280×720 H.264, no audio, faststart (ffmpeg -crf 25)",
+      "derived": true
+    },
+    {
+      "group": "doc",
+      "file": "csg-brochure-cover.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Costing-Services-Group-Brochure-LR.pdf",
+      "kb": null,
+      "width": 935,
+      "height": 1210,
+      "pages": 0,
+      "alt": "Cover of the Costing Services Group brochure",
+      "note": "Page 1 of the brochure PDF rendered at 110 dpi",
+      "derived": true
+    },
+    {
+      "group": "doc",
+      "file": "brochure-estimators.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Costing-Services-Group-Brochure-LR.pdf",
+      "kb": 115,
+      "width": 1278,
+      "height": 778,
+      "pages": 0,
+      "alt": "Two people reviewing a building drawing on a monitor, with printed plans on the desk",
+      "note": "Photo embedded in the brochure (cover)",
+      "derived": true
+    },
+    {
+      "group": "doc",
+      "file": "brochure-site-visit.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Costing-Services-Group-Brochure-LR.pdf",
+      "kb": 179,
+      "width": 1280,
+      "height": 678,
+      "pages": 0,
+      "alt": "Four people in hard hats and high-visibility vests looking up at a building under construction",
+      "note": "Photo embedded in the brochure (page 3); converted from inverted Adobe CMYK",
+      "derived": true
+    },
+    {
+      "group": "doc",
+      "file": "brochure-porsche-detail.jpg",
+      "url": "https://costingservicesgroup.com/wp-content/uploads/Costing-Services-Group-Brochure-LR.pdf",
+      "kb": 275,
+      "width": 1536,
+      "height": 1561,
+      "pages": 0,
+      "alt": "Porsche Cars North America headquarters, Atlanta: the cantilevered entrance with the Porsche crest",
+      "note": "Photo embedded in the brochure (page 4); converted from inverted Adobe CMYK",
+      "derived": true
     }
   ],
   "broken": [

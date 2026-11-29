@@ -21,7 +21,8 @@ if (process.env.SKIP_ASSET_FETCH) {
   process.exit(0);
 }
 
-const { files } = JSON.parse(await readFile(join(ROOT, 'assets', 'manifest.json'), 'utf8'));
+const { files: all } = JSON.parse(await readFile(join(ROOT, 'assets', 'manifest.json'), 'utf8'));
+const files = all.filter((e) => !e.derived); // derived files are committed, not downloaded
 
 const exists = async (p) => {
   try { return (await stat(p)).size > 0; } catch { return false; }
