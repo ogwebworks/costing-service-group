@@ -8,7 +8,7 @@ const badges = [
   ['leed-green.png', 'LEED Green Associate'],
 ].map(([file, alt]) => ({ ...mediaEntry(file), alt }));
 ---
-<footer class="footer on-dark" data-header-theme="dark">
+<footer class="footer on-dark panel" data-header-theme="dark">
   <div class="wrap">
     <div class="footer__grid">
       <div class="fc fc--lead">
@@ -47,7 +47,7 @@ const badges = [
 </footer>
 
 <style>
-  .footer { background: var(--ink); padding-top: clamp(72px, 9vw, 128px); overflow: hidden; }
+  .footer { background: var(--ink); padding-top: clamp(72px, 9vw, 128px); overflow: hidden; margin-block: clamp(8px, 1vw, 16px); }
   .footer__grid { display: grid; grid-template-columns: 1.6fr 1fr 1.2fr 1.3fr 1fr; gap: clamp(24px, 3vw, 48px); }
   .fc { display: grid; gap: 12px; align-content: start; font-size: 1rem; color: var(--sheet); }
   .fc__h { font-size: .8125rem; font-weight: 500; color: var(--on-dark-2); margin: 0 0 4px; }
@@ -61,7 +61,7 @@ const badges = [
   .badges img { height: 46px; width: auto; }
 
   .footer__word {
-    font-size: calc((100vw - 2 * var(--edge)) / 10.4); color: var(--sheet); white-space: nowrap; max-width: none;
+    font-size: calc((100vw - 2 * var(--edge)) / 10.9); color: var(--sheet); white-space: nowrap; max-width: none;
     margin: clamp(64px, 9vw, 120px) 0 0; padding-inline: var(--edge); line-height: .9; letter-spacing: -0.045em;
   }
   .footer__fine {

@@ -1,4 +1,4 @@
-@import "@fontsource-variable/instrument-sans/wdth.css";
+@import "@fontsource-variable/bricolage-grotesque/wdth.css";
 @import "lenis/dist/lenis.css";
 @import "./tokens.css";
 
@@ -37,16 +37,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .display, .heading { --wdth: 125; }
 .display {
   font-variation-settings: "wdth" var(--wdth, 125);
-  font-weight: 560;
-  letter-spacing: -0.055em;
-  line-height: .9;
+  font-weight: 680;
+  letter-spacing: -0.045em;
+  line-height: .88;
   text-wrap: balance;
 }
 .heading {
   font-variation-settings: "wdth" var(--wdth, 125);
-  font-weight: 560;
-  letter-spacing: -0.035em;
-  line-height: 1;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+  line-height: .98;
   text-wrap: balance;
 }
 .data {
@@ -64,10 +64,10 @@ p { max-width: 68ch; text-wrap: pretty; }
 .on-dark { background: var(--graphite); color: var(--sheet); }
 /* Paper: a section that used to be dark, now light. Swaps the dark-surface variables. */
 .paper {
-  --ink: var(--paper); --graphite: var(--paper); --graphite-2: #E9E6E0; --sheet: #111111;
+  --ink: var(--paper); --graphite: var(--paper); --graphite-2: #DAD6CE; --sheet: #16171A;
   --on-dark-2: var(--ink-2); --csg-slate-light: var(--accent); --redline-on-dark: var(--accent);
   --rule-dark: 1px solid var(--linework-soft);
-  background: var(--paper); color: #111111;
+  background: var(--paper); color: #16171A;
 }
 .visually-hidden {
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -199,3 +199,19 @@ html.intro-pending .intro {
 html:not(.motion) :is([data-draw], .drawable) .dim .dim__line { transform: none; }
 html:not(.motion) :is([data-draw], .drawable) .dim .dim__ext { opacity: .75; }
 html:not(.motion) :is([data-draw], .drawable) .dim .dim__label { opacity: 1; }
+
+/* ---------- v4 materials: rounded tiles and panels ---------- */
+.photo { border-radius: var(--radius-s); }
+.tile { border-radius: var(--radius); background: var(--sheet); position: relative; overflow: hidden; }
+.panel { border-radius: var(--radius); margin-inline: clamp(8px, 1vw, 16px); overflow: hidden; }
+.btn--solid::before { background: var(--yellow); }
+.btn--solid:hover { color: var(--graphite); border-color: var(--yellow); }
+.btn--line::before { background: var(--graphite); }
+.btn--line:hover { color: var(--sheet); }
+.on-dark .btn--solid, .btn--light { background: var(--yellow); color: #16171A; border-color: var(--yellow); }
+.on-dark .btn--solid::before, .btn--light::before { background: var(--sheet); }
+.on-dark .btn--solid:hover, .btn--light:hover { color: #16171A; border-color: var(--sheet); }
+::selection { background: var(--yellow); color: #16171A; }
+:focus-visible { outline: 3px solid #16171A; outline-offset: 3px; }
+.on-dark :focus-visible, .site-header.is-on-dark :focus-visible { outline-color: var(--yellow); }
+.mark { background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 92%, transparent 92%); padding-inline: .06em; }

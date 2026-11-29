@@ -23,7 +23,7 @@ const examples: Record<string, { text: string; href?: string }> = {
 };
 const rows = sectors.map((s) => ({ ...s, ...examples[s.name], photo: img(s.file, { maxWidth: 800 }) }));
 ---
-<section class="markets on-dark paper" data-markets aria-labelledby="markets-title">
+<section class="markets on-dark panel" data-markets data-header-theme="dark" aria-labelledby="markets-title">
   <div class="wrap">
     <div class="markets__head">
       <h2 id="markets-title" class="markets__title display" data-reveal="stretch">From fire stations to stadiums.</h2>
@@ -99,7 +99,8 @@ const rows = sectors.map((s) => ({ ...s, ...examples[s.name], photo: img(s.file,
 </script>
 
 <style>
-  .markets { background: var(--graphite); padding-block: var(--section); position: relative; }
+  .markets { background: var(--graphite); padding-block: var(--section); position: relative; margin-top: clamp(8px, 1vw, 16px); }
+  .mk-float__img { border-radius: var(--radius-s); }
   .markets__head { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 24px 64px; align-items: end; margin-bottom: clamp(40px, 5vw, 72px); }
   .markets__title { font-size: var(--step-6); max-width: 11ch; }
   .markets__lede { color: var(--on-dark-2); max-width: 30ch; }

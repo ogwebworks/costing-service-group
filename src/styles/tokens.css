@@ -1,23 +1,26 @@
 :root {
-  /* Color (v3, light editorial): paper, black, one electric blue */
-  --paper: #F4F2EE;
-  --vellum: #F4F2EE;           /* page */
-  --sheet: #FBFAF7;            /* raised paper (cards, form) */
-  --graphite: #111111;         /* type, dark surfaces */
-  --ink: #0B0B0A;              /* footer, intro */
-  --graphite-2: #1C1C1A;
-  --accent: #1F4FFF;           /* electric blue: links, focus, the one highlight */
-  --csg-slate: #1F4FFF;
-  --csg-slate-light: #8EA4FF;  /* accent on black */
-  --redline: #1F4FFF;          /* pencil markup + variance figures now share the accent */
-  --redline-on-dark: #8EA4FF;
-  --linework: #B4AFA6;
-  --linework-soft: #DEDAD2;
-  --ink-2: #5C5952;            /* secondary text on paper (6:1) */
-  --on-dark-2: #A9A59C;        /* secondary text on black */
+  /* Color (v4, "materials"): concrete, charcoal, safety yellow, white tiles */
+  --paper: #E6E3DC;            /* concrete: the page */
+  --vellum: #E6E3DC;
+  --sheet: #FAF9F6;            /* white tiles, cards, form */
+  --graphite: #16171A;         /* charcoal: type and dark tiles */
+  --ink: #16171A;
+  --graphite-2: #232428;       /* raised charcoal */
+  --yellow: #FFC524;           /* safety yellow: the accent (backgrounds, marks, never small text on light) */
+  --accent: #16171A;           /* links and focus stay charcoal on light surfaces */
+  --csg-slate: #16171A;
+  --csg-slate-light: #FFC524;  /* accent on charcoal */
+  --redline: #16171A;          /* variance figures: charcoal on light, yellow marks behind */
+  --redline-on-dark: #FFC524;
+  --linework: #A9A59C;
+  --linework-soft: #D2CEC5;
+  --ink-2: #57544D;            /* secondary text on concrete (5.6:1) */
+  --on-dark-2: #AEADA8;        /* secondary text on charcoal */
+  --radius: 28px;              /* tiles and panels */
+  --radius-s: 16px;
 
   /* Type: one variable family, personality from the width axis (62–125) */
-  --font: "Instrument Sans Variable", "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --font: "Bricolage Grotesque Variable", "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
   --wide: 125%;
   --normal: 100%;
   --narrow: 75%;
@@ -40,7 +43,7 @@
   --section: clamp(96px, 12vw, 180px);
   --rule: 1px solid var(--linework);
   --rule-soft: 1px solid var(--linework-soft);
-  --rule-dark: 1px solid rgba(244, 242, 238, .16);
+  --rule-dark: 1px solid rgba(250, 249, 246, .14);
 
   /* Motion */
   --ease-draw: cubic-bezier(.65, .05, .25, 1);

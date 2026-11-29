@@ -1,0 +1,213 @@
+---
+/**
+ * v4 home opening: a bento grid of tiles. The large tile shows Atlanta as a pencil drawing
+ * (WebGL, src/scripts/hero-gl.ts); a lens follows the pointer and shows the real city through it,
+ * and scrolling away turns the whole drawing into the city.
+ */
+import { firm, ledger } from '../../data/site';
+import { img, media } from '../../lib/media';
+const poster = img('atlanta-aerial-cityscape.jpg', { maxWidth: 1600 });
+const years = new Date().getFullYear() - firm.founded;
+const AX = 2.5;
+const x = (d: number) => ((d + AX) / (2 * AX)) * 100;
+---
+<section class="bento" data-bento aria-labelledby="hero-title">
+  <div class="bento__grid">
+    <div class="tile t-head" data-tile>
+      <h1 id="hero-title" class="t-head__title display" data-reveal="lines" data-reveal-on="intro">We price buildings before they exist.</h1>
+      <div class="t-head__foot">
+        <p class="t-head__lede">Independent construction cost estimates for owners, architects and engineers. From the first sketch to the last set of construction documents.</p>
+        <div class="t-head__actions">
+          <a class="btn btn--solid" href="/contact/" data-magnetic><span>Send us your drawings</span></a>
+          <a class="btn btn--line" href="#record"><span>See our record</span></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="tile t-lens" data-tile data-lens-tile data-cursor="Look">
+      <img class="t-lens__poster" data-hero-poster src={poster.src} srcset={poster.srcset} sizes="(max-width: 900px) 180vw, 60vw" width={poster.width} height={poster.height} alt="" fetchpriority="high" decoding="async" />
+      <video class="t-lens__video" data-hero-video data-src={media('atlanta-aerial-720.mp4')} muted loop playsinline preload="none" aria-hidden="true"></video>
+      <canvas class="t-lens__gl" data-hero-gl aria-hidden="true"></canvas>
+      <span class="t-chip t-chip--tl">Atlanta, drawn</span>
+      <span class="t-chip t-chip--br" data-lens-hint>Move over the drawing</span>
+      <button class="t-pause" type="button" data-hero-pause aria-pressed="false" hidden>
+        <span class="t-pause__icon" aria-hidden="true"></span><span data-hero-pause-label>Pause video</span>
+      </button>
+    </div>
+
+    <div class="tile t-yellow" data-tile>
+      <p class="t-big"><span data-count="8000" data-suffix="+">8,000+</span></p>
+      <p class="t-small">projects estimated since {firm.founded}</p>
+    </div>
+
+    <div class="tile t-dark" data-tile>
+      <p class="t-big">{years}</p>
+      <p class="t-small">years doing one thing: cost estimating</p>
+    </div>
+
+    <a class="tile t-rec" href="#record" data-tile data-cursor="Open">
+      <p class="t-small t-rec__label">Eight of our estimates against the bids</p>
+      <div class="t-rec__plot" aria-hidden="true">
+        <span class="t-rec__band"></span><span class="t-rec__zero"></span>
+        {ledger.map((r) => <span class="t-rec__dot" style={`left:${x(r.deviation)}%`}></span>)}
+      </div>
+      <p class="t-rec__value"><strong>8 of 8</strong> within 2%</p>
+    </a>
+  </div>
+</section>
+
+<script>
+  import { gsap, reduce, introDone, finePointer } from '../../scripts/motion';
+  import { HeroGL } from '../../scripts/hero-gl';
+
+  const root = document.querySelector<HTMLElement>('[data-bento]');
+  if (root) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const tile = q<HTMLElement>('[data-lens-tile]');
+    const video = q<HTMLVideoElement>('[data-hero-video]');
+    const poster = q<HTMLImageElement>('[data-hero-poster]');
+    const canvas = q<HTMLCanvasElement>('[data-hero-gl]');
+    const pause = q<HTMLButtonElement>('[data-hero-pause]');
+    const pauseLabel = q<HTMLElement>('[data-hero-pause-label]');
+    const hint = q<HTMLElement>('[data-lens-hint]');
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    const wantVideo = !reduce && !matchMedia('(max-width: 767px)').matches && !nav.connection?.saveData;
+
+    let gl: HeroGL | null = null;
+    let useVideo = wantVideo;
+    try {
+      gl = new HeroGL(canvas, poster);
+      tile.classList.add('has-gl');
+      if (gl.software) useVideo = false;
+      if (useVideo) gl.setSource(video);
+    } catch { tile.classList.add('no-gl'); }
+
+    // video + pause (WCAG 2.2.2)
+    let userPaused = false, onScreen = true;
+    const setPlaying = (play: boolean) => {
+      if (play) video.play().then(() => gl?.start()).catch(() => { gl?.setSource(poster); gl?.stop(); pause.hidden = true; });
+      else { video.pause(); gl?.stop(); }
+    };
+    if (useVideo && gl) {
+      video.src = video.dataset.src!; video.preload = 'auto'; pause.hidden = false; setPlaying(true);
+      pause.addEventListener('click', () => {
+        userPaused = !userPaused;
+        pause.setAttribute('aria-pressed', String(userPaused));
+        pauseLabel.textContent = userPaused ? 'Play video' : 'Pause video';
+        tile.classList.toggle('is-paused', userPaused);
+        setPlaying(!userPaused && onScreen);
+      });
+      new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (!userPaused) setPlaying(onScreen); }).observe(tile);
+    }
+
+    if (reduce) gl?.setProgress(0.5);
+
+    // Lens follows the pointer (eased); it shrinks away when the pointer leaves.
+    if (gl && finePointer && !reduce) {
+      const lens = { x: 0, y: 0, r: 0 };
+      const push = () => gl!.setLens(lens.x, lens.y, lens.r);
+      const xTo = gsap.quickTo(lens, 'x', { duration: 0.45, ease: 'power3.out', onUpdate: push });
+      const yTo = gsap.quickTo(lens, 'y', { duration: 0.45, ease: 'power3.out', onUpdate: push });
+      tile.addEventListener('pointerenter', (e) => {
+        const r = tile.getBoundingClientRect();
+        lens.x = e.clientX - r.left; lens.y = e.clientY - r.top;
+        gsap.to(lens, { r: Math.min(170, r.width * 0.22), duration: 0.7, ease: 'expo.out', onUpdate: push, overwrite: 'auto' });
+        hint.classList.add('is-gone');
+      });
+      tile.addEventListener('pointermove', (e) => {
+        const r = tile.getBoundingClientRect();
+        xTo(e.clientX - r.left); yTo(e.clientY - r.top);
+      });
+      tile.addEventListener('pointerleave', () => gsap.to(lens, { r: 0, duration: 0.5, ease: 'power3.in', onUpdate: push, overwrite: 'auto' }));
+    }
+
+    if (!reduce) {
+      // Tiles rise into place after the intro.
+      const tiles = root.querySelectorAll<HTMLElement>('[data-tile]');
+      gsap.set(tiles, { y: 60, autoAlpha: 0, scale: 0.96 });
+      introDone().then(() => gsap.to(tiles, { y: 0, autoAlpha: 1, scale: 1, duration: 1.3, ease: 'expo.out', stagger: 0.08 }));
+      // Scrolling away turns the drawing into the city and lifts the grid.
+      const st = { p: 0.0 };
+      gsap.to(st, {
+        p: 1, ease: 'none', onUpdate: () => gl?.setProgress(st.p),
+        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: 0.6 },
+      });
+      gsap.to(root.querySelector('.bento__grid'), {
+        scale: 0.94, yPercent: 6, ease: 'none',
+        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true },
+      });
+    }
+  }
+</script>
+
+<style>
+  .bento { padding: 88px clamp(8px, 1vw, 16px) clamp(8px, 1vw, 16px); }
+  .bento__grid {
+    height: calc(100svh - 88px - clamp(8px, 1vw, 16px)); min-height: 640px; transform-origin: 50% 0;
+    display: grid; gap: clamp(8px, .8vw, 12px);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: 1fr 1fr minmax(150px, .62fr);
+    grid-template-areas:
+      "h h h h h h h l l l l l"
+      "h h h h h h h l l l l l"
+      "y y y d d r r l l l l l";
+  }
+  .t-head { grid-area: h; padding: clamp(24px, 3vw, 48px); display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+  .t-head__title { font-size: min(clamp(3rem, 1rem + 5.6vw, 8.4rem), 12vh); max-width: 11ch; }
+  .t-head__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 32px; }
+  .t-head__lede { max-width: 36ch; color: var(--ink-2); font-size: 1.0625rem; line-height: 1.5; }
+  .t-head__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .t-lens { grid-area: l; background: var(--sheet); }
+  .t-lens__poster, .t-lens__video, .t-lens__gl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .t-lens__video { opacity: 0; }
+  .t-lens.no-gl .t-lens__video { opacity: 1; }
+  .t-lens.no-gl .t-lens__gl { display: none; }
+  .t-lens.has-gl .t-lens__poster { visibility: hidden; }
+  .t-chip {
+    position: absolute; z-index: 2; padding: 8px 14px; border-radius: 999px; font-size: .8125rem; font-weight: 560;
+    background: rgb(250 249 246 / .9); backdrop-filter: blur(8px); transition: opacity .4s, transform .4s var(--ease-out);
+  }
+  .t-chip--tl { left: 16px; top: 16px; }
+  .t-chip--br { right: 16px; bottom: 16px; background: var(--yellow); }
+  .t-chip.is-gone { opacity: 0; transform: translateY(8px); }
+  .t-pause {
+    position: absolute; z-index: 2; right: 16px; top: 16px; display: inline-flex; align-items: center; gap: 8px;
+    min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: rgb(22 23 26 / .82); color: var(--sheet);
+    font-size: .8125rem; cursor: pointer;
+  }
+  .t-pause__icon { width: 8px; height: 10px; border-inline: 2.5px solid currentColor; }
+  .t-lens.is-paused .t-pause__icon { border: 0; width: 0; height: 0; border-left: 8px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+
+  .t-yellow { grid-area: y; background: var(--yellow); }
+  .t-dark { grid-area: d; background: var(--graphite); color: var(--sheet); }
+  .t-yellow, .t-dark { padding: clamp(18px, 2vw, 28px); display: flex; flex-direction: column; justify-content: space-between; }
+  .t-big { font-size: min(clamp(3rem, 1.6rem + 3.4vw, 6rem), 9vh); font-weight: 700; letter-spacing: -0.05em; line-height: .9; }
+  .t-small { font-size: .9375rem; line-height: 1.35; max-width: 22ch; }
+  .t-dark .t-small { color: var(--on-dark-2); }
+
+  .t-rec { grid-area: r; padding: clamp(18px, 2vw, 24px); display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; transition: background .3s; }
+  .t-rec:hover { background: #fff; }
+  .t-rec__label { color: var(--ink-2); font-size: .8125rem; }
+  .t-rec__plot { position: relative; height: 28px; margin: 6px 0; }
+  .t-rec__band { position: absolute; left: 10%; right: 10%; top: 50%; height: 10px; margin-top: -5px; border-radius: 999px; background: rgb(255 197 36 / .45); }
+  .t-rec__zero { position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: var(--graphite); }
+  .t-rec__dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--graphite); box-shadow: 0 0 0 2px var(--sheet); }
+  .t-rec__value { font-size: 1.0625rem; }
+  .t-rec__value strong { font-weight: 700; }
+
+  @media (max-width: 1100px) {
+    .bento__grid {
+      height: auto; min-height: 0;
+      grid-template-rows: auto 56vh auto;
+      grid-template-areas: "h h h h h h h h h h h h" "l l l l l l l l l l l l" "y y y y d d d d r r r r";
+    }
+    .t-head { min-height: 52vh; }
+  }
+  @media (max-width: 640px) {
+    .bento__grid { grid-template-areas: "h h h h h h h h h h h h" "l l l l l l l l l l l l" "y y y y y y d d d d d d" "r r r r r r r r r r r r"; grid-template-rows: auto 52vh auto auto; }
+    .t-head__title { font-size: clamp(2.6rem, 12vw, 4rem); }
+    .t-yellow, .t-dark { min-height: 150px; }
+    .t-head__actions .btn { flex: 1 1 auto; }
+  }
+</style>

@@ -91,3 +91,8 @@ Client feedback on v1: "very low quality… no uniqueness or freshness… no mot
 Client feedback on v2: "the layout is not good at all… fonts and colors need urgent improvement." The client picked a light editorial direction (paper, black, one electric blue, a grotesk). Changes: new tokens, Instrument Sans, pill buttons, the hero rebuilt as an editorial grid with a framed pencil-on-paper drawing that opens to full screen, dark sections (process, markets, services report, about regions, next project, intro) turned to paper.
 
 **Checked:** home at 1440×900 and 390×844 (every screen), inner pages at 1440. axe: 0 contrast issues after raising dimmed verbs/regions to 0.58 opacity (≥3:1 on paper); one moderate heading-order note caused by the lazily revealed process title. Phone hero now loads a wider poster so the drawing stays sharp. Footer wordmark and region list re-sized for the new font.
+
+## 2026-11-30: v4, "materials" (new concept)
+
+Client asked for a completely new design and layout. New palette (concrete, charcoal, safety yellow), Bricolage Grotesque, rounded tiles, floating pill header, new home composition (bento with cursor lens, stacking service cards, drifting project rows, yellow quote panel), inner pages open on a title tile plus a yellow tile.
+**Checked:** home 1440×900 every screen and 390×844; inner pages at 1440; the lens with a pointer. axe: 0 serious issues after raising the quote's unlit words to 0.5 opacity on yellow; one moderate heading-order note from lazily revealed section titles. Fixed a non-rectangular grid-areas bug in the bento and re-sized the footer wordmark for the new font.

@@ -83,7 +83,14 @@ Check contrast for every text pairing (WCAG AA minimum). `--redline` on `--vellu
 - No drop shadows. Depth comes from 1px `--linework` rules and the `--sheet` / `--vellum` tonal step.
 - Layout grid: 12 columns, 1320px max, 24px gutters. Content is **left-aligned** throughout. Center alignment only appears inside dimension-line labels.
 
-### Look (v3, 30 Nov 2026: replaces the v1/v2 palette and type)
+### Look (v4 "materials", 30 Nov 2026: replaces v3)
+The client rejected v3 too ("change the whole thing… fresh, latest, 100% unique"). v4 is a new concept, not a restyle:
+- **Palette from building materials:** concrete `#E6E3DC` page, white tiles `#FAF9F6`, charcoal `#16171A`, safety yellow `#FFC524` (backgrounds, marks, highlights; never small text on light). Secondary text `#57544D`.
+- **Type:** Bricolage Grotesque (variable), headlines weight 680, tight.
+- **Layout:** rounded tiles and panels (28px radius) on concrete; a floating pill header; the home opens on a bento grid.
+- **Home:** bento (headline tile; a drawing of Atlanta where a lens under the pointer shows the real city, and scrolling turns the whole drawing into the city; 8,000+ yellow tile; years tile; mini record tile) → services as cards that stack while scrolling → the pinned estimate-vs-bid record in a white panel → two rows of projects drifting in opposite directions → markets on a charcoal panel with photos following the pointer → the quote on a yellow panel → a charcoal closing panel. Components live in `src/components/v4/`.
+
+### Look (v3, 30 Nov 2026, superseded by v4)
 The client rejected the dark, wide-type v2 look ("fonts and colors need urgent improvement") and chose a **light editorial** direction:
 - Paper `#F4F2EE`, raised paper `#FBFAF7`, black `#111111`, secondary text `#5C5952`, hairlines `#DEDAD2`, one accent: electric blue `#1F4FFF` (links, focus, the scan line, variance figures, pencil marks). Black is kept for the footer and the photo-backed quote.
 - One typeface: **Instrument Sans** (variable, width 75–100). Headlines weight 560, tight tracking (−0.055em), huge; body regular.

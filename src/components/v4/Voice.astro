@@ -1,0 +1,39 @@
+---
+/** v4: the client quote on a full safety-yellow panel; words light up as you scroll. */
+import { quote } from '../../data/site';
+const [before, after] = quote.text.split(quote.mark);
+const words = (t: string) => t.trim().split(/\s+/).filter(Boolean);
+---
+<section class="voice panel" data-voice aria-labelledby="voice-title">
+  <h2 id="voice-title" class="visually-hidden">What a client said</h2>
+  <figure class="voice__fig">
+    <blockquote class="voice__text display">
+      <p>“{words(before).map((w) => <span class="vw">{w} </span>)}<span class="vw voice__mark">{quote.mark}</span>{words(after).map((w, i) => <span class="vw">{i === 0 && /^[.,;:]/.test(w) ? '' : ' '}{w}</span>)}”</p>
+    </blockquote>
+    <figcaption class="voice__cite"><strong>{quote.name}</strong><span>{quote.role}, {quote.org}</span></figcaption>
+  </figure>
+</section>
+
+<script>
+  import { gsap, reduce, ready } from '../../scripts/motion';
+  const root = document.querySelector<HTMLElement>('[data-voice]');
+  if (root && !reduce) ready.then(() => {
+    gsap.fromTo(root.querySelectorAll('.vw'), { opacity: 0.5 }, {
+      opacity: 1, stagger: 0.1, ease: 'none',
+      scrollTrigger: { trigger: root, start: 'top 75%', end: 'bottom 70%', scrub: 0.5,
+        onUpdate: (s) => root.classList.toggle('is-marked', s.progress > 0.75) },
+    });
+  });
+  else root?.classList.add('is-marked');
+</script>
+
+<style>
+  .voice { background: var(--yellow); padding: clamp(56px, 9vw, 140px) clamp(24px, 6vw, 112px); }
+  .voice__text { font-size: clamp(2.2rem, 1rem + 4.2vw, 6rem); line-height: .98; letter-spacing: -0.04em; }
+  .voice__text p { max-width: 22ch; }
+  .vw { white-space: pre-wrap; }
+  .voice__mark { white-space: nowrap; background: linear-gradient(var(--graphite), var(--graphite)) 0 100% / 0% 100% no-repeat; padding-inline: .08em; transition: background-size .9s var(--ease-out), color .5s; }
+  .voice.is-marked .voice__mark { background-size: 100% 100%; color: var(--yellow); }
+  .voice__cite { margin-top: clamp(28px, 4vw, 56px); display: grid; gap: 2px; font-size: 1.0625rem; }
+  .voice__cite strong { font-weight: 680; }
+</style>

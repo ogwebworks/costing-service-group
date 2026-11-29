@@ -1,0 +1,31 @@
+---
+/** v4: closing call to action on a charcoal panel. */
+import { firm } from '../../data/site';
+import { img } from '../../lib/media';
+const photo = img('decatur-fire-station-1.jpg', { maxWidth: 1200 });
+---
+<section class="closer panel" data-header-theme="dark" aria-labelledby="closer-title">
+  <div class="closer__grid">
+    <h2 id="closer-title" class="closer__title display" data-reveal="lines">Send us the drawings.</h2>
+    <div class="closer__body">
+      <p data-fade>Concept sketches or a full set of construction documents. Two senior estimators check every number before you see it. No appointment needed.</p>
+      <div class="closer__actions">
+        <a class="btn btn--light" href="/contact/" data-magnetic><span>Send us your drawings</span></a>
+        <a class="btn btn--ghost-light" href={firm.phoneHref} data-magnetic><span>Call {firm.phone}</span></a>
+      </div>
+    </div>
+    <div class="closer__photo photo" data-zoom="1.25">
+      <img src={photo.src} srcset={photo.srcset} sizes="(min-width: 900px) 35vw, 100vw" width={photo.width} height={photo.height} alt="Fire station in Decatur, Georgia" loading="lazy" decoding="async" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .closer { background: var(--graphite); color: var(--sheet); margin-top: clamp(8px, 1vw, 16px); padding: clamp(48px, 7vw, 112px) clamp(24px, 4vw, 72px); }
+  .closer__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "t p" "b p"; gap: 32px clamp(32px, 5vw, 80px); }
+  .closer__title { grid-area: t; font-size: var(--step-7); max-width: 9ch; }
+  .closer__body { grid-area: b; display: grid; gap: 24px; align-content: end; color: var(--on-dark-2); font-size: 1.125rem; max-width: 40ch; }
+  .closer__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .closer__photo { grid-area: p; min-height: 360px; border-radius: var(--radius); }
+  @media (max-width: 860px) { .closer__grid { grid-template-columns: 1fr; grid-template-areas: "t" "b" "p"; } }
+</style>

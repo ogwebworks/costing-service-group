@@ -1,0 +1,74 @@
+---
+/** v4: two rows of project cards that drift in opposite directions as you scroll. */
+import { projects } from '../../data/projects';
+import { img } from '../../lib/media';
+const list = projects.filter((p) => !p.flagged).map((p) => ({ ...p, photo: img(p.image, { maxWidth: 800 }) }));
+const half = Math.ceil(list.length / 2);
+const rows = [list.slice(0, half), list.slice(half)];
+---
+<section class="rows" data-rows aria-labelledby="rows-title">
+  <header class="rows__head">
+    <h2 id="rows-title" class="rows__title display" data-reveal="lines">Priced before they were built.</h2>
+    <div class="rows__side">
+      <p data-fade>{list.length} of the 8,000+. The figure on each is the construction value we estimated.</p>
+      <a class="btn btn--solid" href="/projects/" data-magnetic><span>See all {projects.length} projects</span></a>
+    </div>
+  </header>
+  {rows.map((row, r) => (
+    <ul class="rows__row" role="list" data-row={r}>
+      {row.map((p) => (
+        <li class="rcard">
+          <a href={p.href} class="rcard__link" data-cursor="View">
+            <div class="rcard__photo photo">
+              <img src={p.photo.src} srcset={p.photo.srcset} sizes="(min-width: 900px) 24vw, 70vw" width={p.photo.width} height={p.photo.height} alt={p.imageAlt} loading="lazy" decoding="async" />
+              <span class="rcard__value">{p.valueLabel}</span>
+            </div>
+            <h3 class="rcard__name">{p.name}</h3>
+            <p class="rcard__meta">{p.location} <span>{p.sizeLabel}</span></p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  ))}
+</section>
+
+<script>
+  import { gsap, reduce, ready } from '../../scripts/motion';
+  const root = document.querySelector<HTMLElement>('[data-rows]');
+  if (root && !reduce) ready.then(() => {
+    root.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
+      const left = row.dataset.row === '0';
+      const span = () => Math.max(0, row.scrollWidth - innerWidth);
+      gsap.fromTo(row, { x: () => (left ? 0 : -span()) }, {
+        x: () => (left ? -span() : 0), ease: 'none',
+        scrollTrigger: { trigger: root, start: 'top bottom', end: 'bottom top', scrub: 0.8, invalidateOnRefresh: true },
+      });
+    });
+  });
+</script>
+
+<style>
+  .rows { padding-block: var(--section); overflow: hidden; }
+  .rows__head { padding-inline: var(--edge); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 48px; align-items: end; margin-bottom: clamp(40px, 5vw, 72px); }
+  .rows__title { font-size: var(--step-6); max-width: 11ch; }
+  .rows__side { display: grid; gap: 20px; justify-items: start; color: var(--ink-2); font-size: 1.0625rem; }
+  .rows__row { display: flex; gap: 14px; width: max-content; padding-inline: clamp(8px, 1vw, 16px); }
+  .rows__row + .rows__row { margin-top: 28px; }
+  .rcard { width: clamp(15rem, 23vw, 24rem); }
+  .rcard__link { display: block; text-decoration: none; }
+  .rcard__photo { aspect-ratio: 5 / 4; border-radius: var(--radius); }
+  .rcard__photo img { transition: transform 1s var(--ease-out); }
+  .rcard__link:hover .rcard__photo img { transform: scale(1.07); }
+  .rcard__value {
+    position: absolute; left: 12px; bottom: 12px; padding: 7px 13px; border-radius: 999px;
+    background: var(--yellow); font-weight: 650; font-size: .9375rem;
+  }
+  .rcard__name { margin-top: 12px; font-size: 1.1875rem; font-weight: 620; letter-spacing: -0.02em; line-height: 1.15; }
+  .rcard__meta { margin-top: 4px; color: var(--ink-2); font-size: .875rem; display: flex; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 860px) {
+    .rows__head { grid-template-columns: 1fr; }
+    .rows__row { overflow-x: auto; width: auto; scroll-snap-type: x mandatory; }
+    .rcard { flex: none; width: 72vw; scroll-snap-align: start; }
+  }
+  @media (prefers-reduced-motion: reduce) { .rows__row { overflow-x: auto; width: auto; } .rcard { flex: none; } }
+</style>

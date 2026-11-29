@@ -23,6 +23,7 @@ uniform float dpr;
 uniform vec3 ink;
 uniform vec3 lineCol;
 uniform vec3 scanCol;
+uniform vec3 lens; // x, y in 0-1 (v space), radius in px (0 = off)
 
 float lum(vec2 uv) { return dot(texture2D(tex, uv).rgb, vec3(0.299, 0.587, 0.114)); }
 
@@ -65,11 +66,17 @@ void main() {
   float d = v.x * 0.86 + (1.0 - v.y) * 0.14;
   float front = mix(-0.08, 1.08, prog);
   float built = 1.0 - smoothstep(front - 0.035, front + 0.035, d);
+  // cursor lens: the real city shows through a circle around the pointer
+  float dl = length((v - lens.xy) * res);
+  float lensM = lens.z > 0.0 ? 1.0 - smoothstep(lens.z - 1.5 * dpr, lens.z, dl) : 0.0;
+  float ring = lens.z > 0.0 ? exp(-pow((dl - lens.z) / (1.6 * dpr), 2.0)) : 0.0;
+  built = max(built, lensM);
   vec3 col = mix(drawing, photo, built);
   float on = step(0.0005, prog) * step(prog, 0.9995);
   float core = exp(-pow((d - front) * 520.0, 2.0));
   float glow = exp(-pow((d - front) * 70.0, 2.0));
   col = mix(col, scanCol, clamp(core + glow * 0.28, 0.0, 1.0) * on);
+  col = mix(col, scanCol, ring);
 
   vec2 q = v - 0.5;
   col *= 1.0 - dot(q, q) * 0.12 * built;
@@ -135,10 +142,11 @@ export class HeroGL {
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
-    for (const name of ['tex', 'res', 'texRes', 'prog', 'dpr', 'ink', 'lineCol', 'scanCol']) this.u[name] = gl.getUniformLocation(program, name);
-    gl.uniform3fv(this.u.ink, hex('#F4F2EE'));
-    gl.uniform3fv(this.u.lineCol, hex('#161616'));
-    gl.uniform3fv(this.u.scanCol, hex('#1F4FFF'));
+    for (const name of ['tex', 'res', 'texRes', 'prog', 'dpr', 'ink', 'lineCol', 'scanCol', 'lens']) this.u[name] = gl.getUniformLocation(program, name);
+    gl.uniform3fv(this.u.ink, hex('#FAF9F6'));
+    gl.uniform3fv(this.u.lineCol, hex('#16171A'));
+    gl.uniform3fv(this.u.scanCol, hex('#FFC524'));
+    gl.uniform3f(this.u.lens, 0, 0, 0);
 
     this.tex = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, this.tex);
@@ -146,7 +154,7 @@ export class HeroGL {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([244, 242, 238]));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([250, 249, 246]));
     gl.uniform2f(this.u.texRes, 1, 1);
     gl.uniform1i(this.u.tex, 0);
 
@@ -235,6 +243,14 @@ export class HeroGL {
     };
     this.raf = requestAnimationFrame(tick);
   };
+
+  /** Show the photo through a circle at (x, y) in CSS px from the canvas' top-left; r = 0 hides it. */
+  setLens(x: number, y: number, r: number) {
+    const w = this.canvas.clientWidth || 1, h = this.canvas.clientHeight || 1;
+    const k = this.canvas.width / w;
+    this.gl.uniform3f(this.u.lens, x / w, 1 - y / h, r * k);
+    this.draw();
+  }
 
   setProgress(p: number) {
     this.prog = Math.min(1, Math.max(0, p));
