@@ -1,0 +1,14 @@
+{
+  "source": "costingservicesgroup.com/csg-services/ (captured 2026-11-29)",
+  "note": "publishedVariancePct is CSG's own rounded figure; recompute |estimate - bid| / bid in code. Verified: all 8 match within 0.05 points. 4 estimates were above the bid and 4 below (no systematic padding). Median absolute variance 0.62%, range 0.06%-1.96%.",
+  "rows": [
+    { "project": "Fraternity House", "detail": "Georgia Tech campus", "location": "Atlanta, GA", "estimate": 842384, "bid": 838000, "publishedVariancePct": 0.5 },
+    { "project": "Clayton County Municipality", "detail": "", "location": "Clayton County, GA", "estimate": 2246833, "bid": 2248200, "publishedVariancePct": 0.1 },
+    { "project": "Arts Theater", "detail": "", "location": "Savannah, GA", "estimate": 2170000, "bid": 2180000, "publishedVariancePct": 0.5 },
+    { "project": "University Science & Technology Building", "detail": "Up-fits & renovations", "location": "Greenville, NC", "estimate": 2022195, "bid": 2003200, "publishedVariancePct": 0.9 },
+    { "project": "University Recreation Center", "detail": "", "location": "Atlanta, GA", "estimate": 23456666, "bid": 23398006, "publishedVariancePct": 0.3 },
+    { "project": "City of Charleston Municipalities", "detail": "", "location": "Charleston, SC", "estimate": 799126, "bid": 804888, "publishedVariancePct": 0.7 },
+    { "project": "Juvenile Justice Center", "detail": "", "location": "Dade County, FL", "estimate": 4146408, "bid": 4229095, "publishedVariancePct": 2.0 },
+    { "project": "Baptist Church", "detail": "", "location": "Decatur, GA", "estimate": 9698000, "bid": 9550000, "publishedVariancePct": 1.5 }
+  ]
+}
