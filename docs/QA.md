@@ -40,5 +40,9 @@
 - Cause of the Cloudflare failure: with no Wrangler config, `wrangler deploy` auto-configures Astro and writes `public/.assetsignore`, but the repo had no `public/` folder.
 - Fix: `wrangler.jsonc` (static assets from `dist/`, custom build `npm run build`, `404-page` handling), a real `public/` (images + `robots.txt` disallow-all), and a 404 page. `wrangler deploy --dry-run` now runs the build and reads the assets with no auto-configuration.
 
+**Live check** (Cloudflare build #87f2cc6c, commit 54a4da8: succeeded)
+- https://costing-service-group.abdrehmanyasin519.workers.dev/: 22/22 images load, none from CSG's server; hero video plays from `/media/hero/`; `noindex` meta and `robots.txt` disallow-all both present; unknown URLs return HTTP 404 with the branded 404 page.
+- The dashboard's build command is empty, so the build runs from `wrangler.jsonc` → `build.command`. Keep that line.
+
 **Still to do**
 - Serve web-sized AVIF/WebP versions: the sector photos are 0.5–1.4 MB originals and the hero video is 7.8 MB.
