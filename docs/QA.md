@@ -100,3 +100,8 @@ Client asked for a completely new design and layout. New palette (concrete, char
 ## 2026-11-30: v5, clean and photo-led
 
 Built around what the client liked in v4's portfolio rows. Checked home at 1440 (every screen) and 390, services at 1440. axe: no serious issues on home, services, projects or about (one moderate heading-order note from a lazily revealed section title). Hero kicker changed to two tags after its plain text failed contrast over the bright sky.
+
+## 2026-12-02: v5.1, readable hero and more scroll motion
+
+Client: hero text not readable; wants more zoom, scroll motion and parallax. Hero now has a dark left gradient and text shadow behind the white text, and its layers move at different speeds on scroll (video sinks, headline rises, project cards lift at staggered speeds). New pinned zoom section: a small photo grows to full screen while "8,000+ buildings / priced since 1979" splits apart (the text inverts over the photo). New hooks in motion.ts: `data-reveal-img` (photo wipes up and settles from a zoom) and `data-scale-in` (blocks grow from a smaller card as they enter). Services columns drift at different speeds; markets grid, record table and closing photo scale in; quote photo reveals and drifts.
+**Checked:** home at 1440 and 390, no horizontal overflow, axe: no serious or critical issues.

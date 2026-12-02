@@ -18,8 +18,8 @@ const items = [
   <ul class="sv__grid" role="list">
     {items.map((s, i) => (
       <li class:list={['svc5', { 'svc5--big': i === 0 }]} data-fade data-fade-delay={(i % 3) * 90}>
-        <a href="/services/" class="svc5__link" data-cursor="Open">
-          <div class="svc5__photo photo" data-zoom="1.15">
+        <a href="/services/" class="svc5__link" data-cursor="Open" data-speed={[0, 0.1, 0.04][i % 3]}>
+          <div class="svc5__photo photo" data-reveal-img>
             <img src={s.photo.src} srcset={s.photo.srcset} sizes="(min-width: 900px) 33vw, 100vw" width={s.photo.width} height={s.photo.height} alt={s.alt} loading="lazy" decoding="async" />
           </div>
           <h3 class="svc5__name">{s.name}</h3>

@@ -82,10 +82,12 @@ const picks = ['porsche-cars-north-america-headquarters', 'georgia-state-univers
           clipPath: 'inset(4% 2.5% 0% 2.5% round 28px)', ease: 'none',
           scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true },
         });
-        gsap.to(root.querySelector('[data-h5-content]'), {
-          yPercent: -18, autoAlpha: 0, ease: 'none',
-          scrollTrigger: { trigger: root, start: 'top top', end: '70% top', scrub: true },
-        });
+        const st = { trigger: root, start: 'top top', end: 'bottom top', scrub: true };
+        gsap.to(video, { yPercent: 18, ease: 'none', scrollTrigger: st });
+        gsap.to(root.querySelector('.h5__title'), { yPercent: -60, ease: 'none', scrollTrigger: st });
+        gsap.to(root.querySelector('.h5__kicker'), { yPercent: -260, autoAlpha: 0, ease: 'none', scrollTrigger: st });
+        gsap.to(root.querySelector('.h5__copy'), { y: -60, autoAlpha: 0, ease: 'none', scrollTrigger: { ...st, end: '60% top' } });
+        root.querySelectorAll('.h5card').forEach((c, i) => gsap.to(c, { y: -(120 + i * 90), ease: 'none', scrollTrigger: st }));
       });
     }
   }
@@ -95,15 +97,17 @@ const picks = ['porsche-cars-north-america-headquarters', 'georgia-state-univers
   .h5 { position: relative; height: 100svh; min-height: 640px; color: #fff; overflow: hidden; background: var(--paper); }
   .h5__media { position: absolute; inset: 0; clip-path: inset(0% 0% 0% 0% round 0px); background: #0F0F10; }
   .h5__video { width: 100%; height: 100%; object-fit: cover; }
-  .h5__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(15 15 16 / .35) 0%, rgb(15 15 16 / 0) 30%, rgb(15 15 16 / .15) 55%, rgb(15 15 16 / .78) 100%); }
+  .h5__shade { position: absolute; inset: 0; background:
+    linear-gradient(90deg, rgb(15 15 16 / .78) 0%, rgb(15 15 16 / .5) 40%, rgb(15 15 16 / .08) 72%),
+    linear-gradient(180deg, rgb(15 15 16 / .45) 0%, rgb(15 15 16 / 0) 28%, rgb(15 15 16 / .2) 60%, rgb(15 15 16 / .85) 100%); }
   .h5__content {
     position: absolute; inset: auto var(--edge) clamp(28px, 5vh, 56px); display: grid; gap: clamp(20px, 3vh, 32px);
   }
   .h5__kicker { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: .9375rem; }
-  .h5__title { font-size: min(clamp(2.8rem, 1rem + 5.6vw, 7.4rem), 13vh); max-width: 13ch; }
+  .h5__title { font-size: min(clamp(2.8rem, 1rem + 5.6vw, 7.4rem), 13vh); max-width: 13ch; text-shadow: 0 2px 30px rgb(0 0 0 / .35); }
   .h5__row { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
   .h5__copy { display: grid; gap: 22px; max-width: 34rem; }
-  .h5__lede { font-size: clamp(1.05rem, .95rem + .4vw, 1.3rem); line-height: 1.5; color: rgb(255 255 255 / .86); }
+  .h5__lede { font-size: clamp(1.05rem, .95rem + .4vw, 1.3rem); line-height: 1.5; color: #fff; text-shadow: 0 1px 16px rgb(0 0 0 / .45); }
   .h5__actions { display: flex; flex-wrap: wrap; gap: 10px; }
   .h5__cards { display: flex; gap: 12px; }
   .h5card a { display: block; position: relative; width: clamp(150px, 12vw, 200px); text-decoration: none; color: #fff; }

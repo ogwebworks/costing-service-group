@@ -6,7 +6,7 @@ const photo = img('home-testimonial-bkg.jpg', { maxWidth: 1400 });
 ---
 <section class="q5" aria-labelledby="q5-title">
   <h2 id="q5-title" class="visually-hidden">What a client said</h2>
-  <div class="q5__photo photo" data-zoom="1.2">
+  <div class="q5__photo photo" data-reveal-img data-speed="-0.1">
     <img src={photo.src} srcset={photo.srcset} sizes="(min-width: 900px) 45vw, 100vw" width={photo.width} height={photo.height} alt="Binghamton Intermodal transit station at night" loading="lazy" decoding="async" />
     <span class="tag q5__tag">1% difference</span>
   </div>

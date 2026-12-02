@@ -1,0 +1,62 @@
+---
+/**
+ * v5: pinned zoom. A small photo in the middle grows to fill the screen while the two halves
+ * of the headline slide apart, then a yellow tag lands on the photo.
+ */
+import { img } from '../../lib/media';
+const photo = img('gsu-law-school.jpg', { maxWidth: 2048 });
+---
+<section class="zr" data-zr aria-labelledby="zr-title">
+  <div class="zr__stage" data-zr-stage>
+    <h2 id="zr-title" class="zr__title display">
+      <span class="zr__half zr__half--l" data-zr-l>8,000+ buildings</span>
+      <span class="zr__half zr__half--r" data-zr-r>priced since 1979</span>
+    </h2>
+    <div class="zr__frame" data-zr-frame>
+      <img src={photo.src} srcset={photo.srcset} sizes="100vw" width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async" data-zr-img />
+      <div class="zr__shade" aria-hidden="true"></div>
+      <p class="zr__note" data-zr-note><span class="tag">750+ clients</span><span class="tag tag--light">50 states</span><span class="tag tag--light">One discipline</span></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, reduce, ready, PIN_QUERY } from '../../scripts/motion';
+  const root = document.querySelector<HTMLElement>('[data-zr]');
+  if (root && !reduce) ready.then(() => {
+    const frame = root.querySelector<HTMLElement>('[data-zr-frame]')!;
+    const imgEl = root.querySelector<HTMLElement>('[data-zr-img]')!;
+    const mm = gsap.matchMedia();
+    mm.add({ wide: PIN_QUERY, narrow: `not all and ${PIN_QUERY}` }, (ctx) => {
+      const wide = !!ctx.conditions?.wide;
+      root.classList.add('is-live');
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: { trigger: root, start: 'top top', end: wide ? '+=170%' : '+=120%', pin: '[data-zr-stage]', scrub: 0.6, anticipatePin: 1 },
+      });
+      tl.fromTo(frame, { clipPath: wide ? 'inset(32% 38% 32% 38% round 24px)' : 'inset(36% 22% 36% 22% round 20px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1, ease: 'power2.inOut' }, 0)
+        .fromTo(imgEl, { scale: 1.5 }, { scale: 1, duration: 1.1 }, 0)
+        .fromTo('[data-zr-l]', { xPercent: 0 }, { xPercent: -70, autoAlpha: 0, duration: 0.8 }, 0.1)
+        .fromTo('[data-zr-r]', { xPercent: 0 }, { xPercent: 70, autoAlpha: 0, duration: 0.8 }, 0.1)
+        .fromTo('[data-zr-note] > *', { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.08, duration: 0.25, ease: 'power3.out' }, 0.9)
+        .to({}, { duration: 0.2 });
+      return () => root.classList.remove('is-live');
+    });
+  });
+</script>
+
+<style>
+  .zr { position: relative; }
+  .zr__stage { position: relative; height: 100svh; min-height: 560px; overflow: hidden; display: grid; place-items: center; background: var(--paper); isolation: isolate; }
+  .zr__title { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: .05em; text-align: center; font-size: clamp(2.6rem, 1rem + 6vw, 8.5rem); pointer-events: none; }
+  .zr__half { display: block; white-space: nowrap; }
+  .zr__frame { position: absolute; inset: 0; z-index: 1; }
+  .zr__frame img { width: 100%; height: 100%; object-fit: cover; }
+  .zr__shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgb(15 15 16 / .55), rgb(15 15 16 / 0) 50%); }
+  .zr__note { position: absolute; left: var(--edge); bottom: clamp(28px, 6vh, 64px); display: flex; flex-wrap: wrap; gap: 10px; }
+  .zr__note .tag { font-size: 1.0625rem; padding: 12px 18px; }
+  /* without motion: the photo is a normal rounded card under the headline */
+  .zr:not(.is-live) .zr__stage { height: auto; min-height: 0; padding: var(--section) var(--edge) 0; gap: 32px; }
+  .zr:not(.is-live) .zr__frame { position: relative; aspect-ratio: 16 / 9; width: 100%; border-radius: var(--radius); overflow: hidden; }
+  .zr.is-live .zr__title { mix-blend-mode: difference; color: #fff; }
+</style>

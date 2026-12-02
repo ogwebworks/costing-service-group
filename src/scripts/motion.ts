@@ -133,6 +133,29 @@ function zooms() {
   });
 }
 
+/** data-reveal-img: the frame wipes up from the bottom and the photo settles from a zoom (once).
+ *  data-scale-in: the element grows from a smaller card to full size as it scrolls in. */
+function imageReveals() {
+  if (reduce) return;
+  gsap.utils.toArray<HTMLElement>('[data-reveal-img]').forEach((box) => {
+    const media = box.querySelector('img, video');
+    gsap.set(box, { clipPath: 'inset(100% 0% 0% 0%)' });
+    ScrollTrigger.create({
+      trigger: box, start: 'top 88%', once: true,
+      onEnter: () => {
+        gsap.to(box, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut' });
+        if (media) gsap.fromTo(media, { scale: 1.35 }, { scale: 1, duration: 2, ease: 'expo.out' });
+      },
+    });
+  });
+  gsap.utils.toArray<HTMLElement>('[data-scale-in]').forEach((el) => {
+    gsap.fromTo(el, { scale: Number(el.dataset.scaleIn || 0.86), borderRadius: 48 }, {
+      scale: 1, borderRadius: 20, ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 25%', scrub: true },
+    });
+  });
+}
+
 function parallax() {
   if (reduce) return;
   gsap.utils.toArray<HTMLElement>('[data-speed]').forEach((el) => {
@@ -282,6 +305,7 @@ export function initMotion() {
     reveals();
     fades();
     zooms();
+    imageReveals();
     parallax();
     draws();
     counters();
