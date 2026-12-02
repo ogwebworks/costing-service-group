@@ -109,3 +109,7 @@ Client: hero text not readable; wants more zoom, scroll motion and parallax. Her
 ## 2026-12-02: project rows pinned, markets parallax
 
 Client: the project rows couldn't be scrolled to see every project, and the markets grid's parallax was too weak. The rows now pin on wide screens and the page scroll carries both rows all the way across in opposite directions, with photos drifting inside their frames and a yellow progress bar; on phones and short screens the rows scroll sideways natively. The markets grid now moves its three columns at clearly different speeds (−90/+120/−40 px), each photo zooms out and drifts sideways inside its frame (sideways so the burned-in sector labels stay hidden), and the yellow tags pop in. Checked at 1440×900 through the whole pin.
+
+## 2026-12-02: phone fixes for project rows and markets grid
+
+Client screenshot showed market tiles overlapping on a phone: the column offsets were still applied in the one-column layout. Column offsets now run only above 900px; phones keep the in-frame zoom and drift. The project rows now pin on phones too (any screen at least 560px tall) with smaller cards, so vertical scrolling carries every project across; photos are clipped to their rounded frames with `clip-path` so the drift never shows past the corners. Checked at 390×844 with touch emulation.
