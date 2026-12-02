@@ -14,6 +14,7 @@ const rows = [list.slice(0, half), list.slice(half)];
       <a class="btn btn--solid" href="/projects/" data-magnetic><span>See all {projects.length} projects</span></a>
     </div>
   </header>
+  <div class="rows__stage" data-rows-stage>
   {rows.map((row, r) => (
     <ul class="rows__row" role="list" data-row={r}>
       {row.map((p) => (
@@ -30,19 +31,37 @@ const rows = [list.slice(0, half), list.slice(half)];
       ))}
     </ul>
   ))}
+    <div class="rows__progress" aria-hidden="true"><i data-rows-bar></i></div>
+  </div>
 </section>
 
 <script>
-  import { gsap, reduce, ready } from '../../scripts/motion';
+  import { gsap, ScrollTrigger, reduce, ready, PIN_QUERY } from '../../scripts/motion';
   const root = document.querySelector<HTMLElement>('[data-rows]');
   if (root && !reduce) ready.then(() => {
-    root.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
-      const left = row.dataset.row === '0';
-      const span = () => Math.max(0, row.scrollWidth - innerWidth);
-      gsap.fromTo(row, { x: () => (left ? 0 : -span()) }, {
-        x: () => (left ? -span() : 0), ease: 'none',
-        scrollTrigger: { trigger: root, start: 'top bottom', end: 'bottom top', scrub: 0.8, invalidateOnRefresh: true },
+    const rowsEls = Array.from(root.querySelectorAll<HTMLElement>('[data-row]'));
+    const bar = root.querySelector<HTMLElement>('[data-rows-bar]')!;
+    const mm = gsap.matchMedia();
+    // Wide screens: the rows pin and scrolling carries both all the way across (opposite directions).
+    mm.add(PIN_QUERY, () => {
+      root.classList.add('is-pinned');
+      const span = (row: HTMLElement) => Math.max(0, row.scrollWidth - innerWidth);
+      const longest = () => Math.max(...rowsEls.map(span));
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: '[data-rows-stage]', start: 'top top', end: () => `+=${Math.round(longest() * 1.1)}`,
+          pin: true, scrub: 0.7, anticipatePin: 1, invalidateOnRefresh: true,
+          onUpdate: (self) => gsap.set(bar, { scaleX: self.progress }),
+        },
       });
+      rowsEls.forEach((row, i) => {
+        const left = i % 2 === 0;
+        tl.fromTo(row, { x: () => (left ? 0 : -span(row)) }, { x: () => (left ? -span(row) : 0), duration: 1 }, 0);
+        // photos drift inside their frames as they travel
+        row.querySelectorAll('img').forEach((im) => tl.fromTo(im, { xPercent: left ? -8 : 8, scale: 1.18 }, { xPercent: left ? 8 : -8, scale: 1.18, duration: 1 }, 0));
+      });
+      return () => root.classList.remove('is-pinned');
     });
   });
 </script>
@@ -54,11 +73,22 @@ const rows = [list.slice(0, half), list.slice(half)];
   .rows__side { display: grid; gap: 20px; justify-items: start; color: var(--ink-2); font-size: 1.0625rem; }
   .rows__row { display: flex; gap: 14px; width: max-content; padding-inline: clamp(8px, 1vw, 16px); }
   .rows__row + .rows__row { margin-top: 28px; }
-  .rcard { width: clamp(15rem, 23vw, 24rem); }
+  .rows__progress { display: none; }
+  .rows.is-pinned { padding-bottom: 0; }
+  .rows.is-pinned .rows__stage { height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: 80px; position: relative; }
+  .rows.is-pinned .rcard { width: min(23vw, (100svh - 300px) / 1.6); }
+  .rows.is-pinned .rows__row + .rows__row { margin-top: 20px; }
+  .rows.is-pinned .rows__progress { display: block; position: absolute; left: var(--edge); right: var(--edge); bottom: 24px; height: 3px; border-radius: 3px; background: var(--linework-soft); }
+  .rows.is-pinned .rows__progress i { display: block; height: 100%; border-radius: 3px; background: var(--yellow); transform: scaleX(0); transform-origin: left; }
+  .rcard { width: clamp(15rem, 23vw, 24rem); flex: none; }
+  .rows:not(.is-pinned) .rows__row { width: auto; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; padding-bottom: 8px; }
+  .rows:not(.is-pinned) .rcard { scroll-snap-align: start; }
   .rcard__link { display: block; text-decoration: none; }
   .rcard__photo { aspect-ratio: 5 / 4; border-radius: var(--radius); }
-  .rcard__photo img { transition: transform 1s var(--ease-out); }
-  .rcard__link:hover .rcard__photo img { transform: scale(1.07); }
+  .rcard__link { transition: transform .5s var(--ease-out); }
+  .rcard__link:hover { transform: translateY(-6px); }
+  .rcard__photo img { transition: filter .5s; }
+  .rcard__link:hover .rcard__photo img { filter: brightness(1.08) saturate(1.1); }
   .rcard__value {
     position: absolute; left: 12px; bottom: 12px; padding: 7px 13px; border-radius: 999px;
     background: var(--yellow); font-weight: 650; font-size: .9375rem;

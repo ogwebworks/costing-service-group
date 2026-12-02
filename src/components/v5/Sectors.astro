@@ -9,17 +9,43 @@ const tiles = sectors.map((s) => ({ ...s, photo: img(s.file, { maxWidth: 800 }) 
     <h2 id="sc5-title" class="sc5__title display" data-reveal="lines">From fire stations to stadiums.</h2>
     <p class="sc5__lede" data-fade>Twelve markets, one team of estimators.</p>
   </header>
-  <ul class="sc5__grid" role="list" data-scale-in="0.9">
+  <ul class="sc5__grid" role="list" data-sc-grid>
     {tiles.map((t, i) => (
-      <li class="sc5__tile" data-fade data-fade-delay={(i % 3) * 80}>
-        <div class="photo sc5__photo" data-zoom="1.3">
-          <img src={t.photo.src} srcset={t.photo.srcset} sizes="(min-width: 900px) 33vw, 100vw" width={t.photo.width} height={t.photo.height} alt="" loading="lazy" decoding="async" style={`object-position:50% ${t.keep === 'top' ? '0%' : '100%'}`} />
+      <li class="sc5__tile" style={`--col:${i % 3}`}>
+        <div class="sc5__inner" data-sc-col={i % 3}>
+          <div class="photo sc5__photo">
+            <img src={t.photo.src} srcset={t.photo.srcset} sizes="(min-width: 900px) 33vw, 100vw" width={t.photo.width} height={t.photo.height} alt="" loading="lazy" decoding="async" data-sc-img style={`object-position:50% ${t.keep === 'top' ? '0%' : '100%'}; transform-origin:50% ${t.keep === 'top' ? '0%' : '100%'}`} />
+          </div>
+          <span class="tag sc5__tag">{t.name}</span>
         </div>
-        <span class="tag sc5__tag">{t.name}</span>
       </li>
     ))}
   </ul>
 </section>
+
+<script>
+  import { gsap, reduce, ready } from '../../scripts/motion';
+  const grid = document.querySelector<HTMLElement>('[data-sc-grid]');
+  if (grid && !reduce) ready.then(() => {
+    const wide = matchMedia('(min-width: 901px)').matches;
+    // Columns travel at clearly different speeds: the middle one rises fastest.
+    const speeds = wide ? [-90, 120, -40] : [0, 60, 0];
+    grid.querySelectorAll<HTMLElement>('[data-sc-col]').forEach((el) => {
+      const sp = speeds[Number(el.dataset.scCol)] ?? 0;
+      gsap.fromTo(el, { y: sp }, { y: -sp, ease: 'none', scrollTrigger: { trigger: grid, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+    });
+    // Each photo drifts sideways and zooms out inside its frame (sideways keeps the burned-in labels hidden).
+    grid.querySelectorAll<HTMLElement>('[data-sc-img]').forEach((im, i) => {
+      const dir = i % 2 ? 1 : -1;
+      gsap.fromTo(im, { scale: 1.4, xPercent: 6 * dir }, {
+        scale: 1.2, xPercent: -6 * dir, ease: 'none',
+        scrollTrigger: { trigger: im.closest('li'), start: 'top bottom', end: 'bottom top', scrub: true },
+      });
+    });
+    // Tags pop in as each tile arrives
+    gsap.utils.toArray<HTMLElement>('.sc5__tag', grid).forEach((t) => gsap.from(t, { y: 24, autoAlpha: 0, scale: .8, duration: .7, ease: 'back.out(2)', scrollTrigger: { trigger: t, start: 'top 92%', once: true } }));
+  });
+</script>
 
 <style>
   .sc5 { padding: var(--section) var(--edge) 0; }
@@ -29,8 +55,10 @@ const tiles = sectors.map((s) => ({ ...s, photo: img(s.file, { maxWidth: 800 }) 
   .sc5__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 16px); }
   .sc5__tile { position: relative; }
   .sc5__photo { aspect-ratio: 2.3 / 1; border-radius: var(--radius-s); }
-  .sc5__photo img { transition: transform 1s var(--ease-out); }
-  .sc5__tile:hover .sc5__photo img { transform: scale(1.06); }
+  .sc5__grid { padding-block: 120px; }
+  .sc5__photo img { transition: filter .5s; }
+  .sc5__tile:hover .sc5__photo img { filter: brightness(1.08) saturate(1.12); }
+  .sc5__inner { position: relative; will-change: transform; }
   .sc5__tag { position: absolute; left: 12px; bottom: 12px; }
   @media (max-width: 900px) { .sc5__grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 520px) { .sc5__grid { grid-template-columns: 1fr; } }
